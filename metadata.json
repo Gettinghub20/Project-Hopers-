@@ -1,0 +1,6 @@
+{
+  "name": "Bleak Ascent",
+  "description": "First-person PS2-style surreal horror parkour game featuring manual ledge grabs, directional ledge-jumps, vaulting, stamina management, weighty landing camera physics, and hardware optimization settings.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

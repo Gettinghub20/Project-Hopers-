@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: #07080a;
+    color: #e5e2dc;
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  }
+}
+
+.font-display {
+  font-family: "Oswald", sans-serif;
+}
+
+.font-mono-tabular {
+  font-family: "IBM Plex Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle CRT / PS2 scanline texture for atmospheric UI overlays without backdrop-filter */
+.ps2-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.22) 3px,
+    rgba(0, 0, 0, 0.22) 4px
+  );
+}
+
+/* Custom range slider styled in deep plum & crimson pink */
+input[type="range"].ps2-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  background: #241019;
+  border: 1px solid #4a2033;
+  outline: none;
+}
+
+input[type="range"].ps2-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 18px;
+  background: #e02458;
+  border: 1px solid #ff7aa2;
+  cursor: pointer;
+}
+
+input[type="range"].ps2-slider::-moz-range-thumb {
+  width: 14px;
+  height: 18px;
+  background: #e02458;
+  border: 1px solid #ff7aa2;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+@keyframes title-blink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.32;
+  }
+}
+
+.animate-title-blink {
+  animation: title-blink 1.6s ease-in-out infinite;
+}
+

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "rooftop_confident",
+  "name": "Rooftop Overlook (Rear 3/4)",
+  "description": "40 deg rear 3/4 stance near broken rooftop parapet, weight shifted onto back leg, head turned left/up gazing over ruined city.",
+  "fingerCurl": { "left": 0.24, "right": 0.22 },
+  "headTilt": 0.03,
+  "headLookAt": { "enabled": true, "target": "camera", "eyeWeight": 0.85, "headTilt": 0.03 },
+  "breathing": { "enabled": true, "intensity": 0.85, "weightShift": 0.65 },
+  "pose": {
+    "pelvis": [-0.02, -0.06, -0.03],
+    "spine_01": [0.02, 0.07, 0.02],
+    "spine_02": [0.02, 0.09, 0.02],
+    "spine_03": [-0.01, 0.11, 0.01],
+    "clavicle_l": [-0.04, 0, -0.06],
+    "arm_l": [0.08, 0.08, -0.14],
+    "forearm_l": [0.24, 0.03, 0.04],
+    "hand_l": [0.04, 0.05, 0.04],
+    "clavicle_r": [-0.02, 0, 0.05],
+    "arm_r": [-0.04, -0.06, 0.14],
+    "forearm_r": [0.22, -0.03, -0.04],
+    "hand_r": [0.04, -0.05, -0.04],
+    "thigh_l": [0.09, 0.06, -0.04],
+    "shin_l": [-0.12, 0, 0.02],
+    "foot_l": [0.05, 0.08, 0.02],
+    "thigh_r": [-0.07, -0.05, 0.04],
+    "shin_r": [-0.05, 0, -0.02],
+    "foot_r": [0.07, -0.05, -0.02]
+  }
+}

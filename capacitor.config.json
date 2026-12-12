@@ -1,0 +1,17 @@
+{
+  "appId": "com.fazzbunny.projecthoppers",
+  "appName": "Project Hoppers",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#07080a"
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#07080a",
+    "scrollEnabled": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

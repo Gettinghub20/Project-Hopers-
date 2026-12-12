@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+<title>Grey Veil — FAZZBUNNY Entertainment</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Josefin+Sans:wght@200;300;400&family=Playfair+Display:ital,wght@0,700;0,800;1,700;1,800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;-webkit-touch-callout:none}
+:root{--bg:#04050a;--text:#c5c0b8;--text-dim:#686460;--text-bright:#eae6de;--accent:#8a7a5a;--accent-dim:#382e1a;--red:#6a1212}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:"Cormorant Garamond",serif;overflow-x:hidden}
+#fog-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#ambient-overlay{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;transition:background-color 4s ease;background-color:transparent}
+#tunnel-overlay{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:0;transition:opacity 3s ease;background:repeating-linear-gradient(0deg,transparent,transparent 48px,rgba(60,40,10,.03) 50px),repeating-linear-gradient(90deg,transparent,transparent 48px,rgba(60,40,10,.03) 50px)}
+#ff-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:2}
+/* COVER */
+#cover{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:5;padding:60px 24px;text-align:center}
+.pub-line{font-family:"Josefin Sans",sans-serif;font-weight:200;font-size:9px;letter-spacing:6px;color:var(--text-dim);text-transform:uppercase;margin-bottom:70px;opacity:0;animation:fadeUp 1.2s ease forwards .3s}
+.title-wrap{position:relative;display:inline-block;padding:16px 28px}
+.title-wrap::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,transparent 30%,rgba(80,0,0,.07) 50%,transparent 70%),linear-gradient(45deg,transparent 20%,rgba(60,0,0,.05) 40%,transparent 60%);pointer-events:none}
+.title-wrap{position:relative;display:inline-block;padding:16px 28px}
+.title-wrap::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,transparent 30%,rgba(80,0,0,.07) 50%,transparent 70%),linear-gradient(45deg,transparent 20%,rgba(60,0,0,.05) 40%,transparent 60%);pointer-events:none}
+/* 3D SCRATCH LINES */
+.sl{position:absolute;border-radius:1px;overflow:visible}
+.sl::before{content:"";position:absolute;inset:0;background:rgba(200,10,10,.7);box-shadow:0 1px 3px rgba(0,0,0,.8),0 0 8px rgba(180,5,5,.4),inset 0 1px 0 rgba(255,100,100,.2)}
+.sl::after{content:"";position:absolute;top:100%;left:0;right:0;height:2px;background:rgba(0,0,0,.5);filter:blur(1px);transform:skewX(-5deg)}
+.sl:nth-child(1){width:210px;height:2.5px;top:4px;left:-22px;transform:rotate(-3.5deg)}
+.sl:nth-child(2){width:150px;height:2px;bottom:8px;right:-18px;transform:rotate(2.5deg)}
+.sl:nth-child(3){width:3px;height:75px;top:-4px;left:34px;transform:rotate(8.5deg)}
+.sl:nth-child(4){width:2.5px;height:55px;bottom:-8px;right:44px;transform:rotate(-6deg)}
+/* extra diagonal scratch */
+.sl:nth-child(5){width:120px;height:1.5px;top:50%;left:10px;transform:rotate(12deg);opacity:.6}
+/* BLOOD DRIPS detailed */
+.bd{position:absolute;border-radius:0 0 4px 4px;animation:drip 5s ease-in-out infinite}
+.bd::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:100%;height:100%;background:linear-gradient(to bottom,rgba(160,8,8,.85) 0%,rgba(120,4,4,.9) 60%,rgba(90,2,2,.4) 100%);border-radius:0 0 4px 4px;box-shadow:0 0 6px rgba(140,5,5,.5),inset 1px 0 2px rgba(255,60,60,.15)}
+.bd::after{content:"";position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);width:8px;height:8px;border-radius:50%;background:radial-gradient(circle,rgba(140,5,5,.9) 0%,rgba(100,3,3,.6) 50%,rgba(80,2,2,0) 100%);box-shadow:0 0 8px rgba(140,5,5,.4)}
+.bd:nth-child(6){width:4px;height:42px;top:0;left:48px;animation-delay:0s}
+.bd:nth-child(7){width:3px;height:28px;top:0;left:116px;animation-delay:1.5s}
+.bd:nth-child(8){width:5px;height:52px;top:0;right:52px;animation-delay:.8s}
+/* blood splatter dots */
+.bs{position:absolute;border-radius:50%;background:rgba(150,6,6,.6);box-shadow:0 0 4px rgba(140,5,5,.3)}
+.bs:nth-child(9) {width:5px;height:5px;top:44px;left:42px}
+.bs:nth-child(10){width:3px;height:3px;top:30px;left:122px}
+.bs:nth-child(11){width:4px;height:4px;top:55px;right:48px}
+.bs:nth-child(12){width:2px;height:2px;top:36px;left:60px;opacity:.5}
+.bs:nth-child(13){width:3px;height:3px;top:58px;right:62px;opacity:.4}
+.title-main{font-family:"Cinzel Decorative",serif;font-weight:900;font-size:clamp(36px,9vw,86px);color:var(--text-bright);letter-spacing:.06em;line-height:1;opacity:0;animation:fadeUp 1.4s ease forwards .8s;text-shadow:0 0 60px rgba(90,15,15,.3),0 0 120px rgba(55,8,8,.15)}
+.title-sub{font-family:"Josefin Sans",sans-serif;font-weight:200;font-size:clamp(8px,1.3vw,10px);letter-spacing:clamp(3px,1.5vw,12px);color:var(--accent);margin-top:12px;margin-bottom:0;opacity:0;animation:fadeUp 1s ease forwards 1.6s}
+.title-rule{width:100%;max-width:380px;height:1px;background:linear-gradient(to right,transparent,rgba(110,15,15,.28),var(--accent-dim),rgba(110,15,15,.28),transparent);margin:22px auto;opacity:0;animation:fadeUp 1s ease forwards 2s}
+.cover-tagline{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:400;font-size:clamp(13px,1.8vw,16px);color:var(--text-dim);letter-spacing:1.5px;line-height:2.4;opacity:0;animation:fadeUp 1s ease forwards 2.4s}
+.cover-author{margin-top:68px;text-align:center;opacity:0;animation:fadeUp 1.4s ease forwards 3s}
+.cover-author span{font-family:"Josefin Sans",sans-serif;font-weight:200;font-size:9px;letter-spacing:5px;color:var(--text-dim);text-transform:uppercase;display:block;margin-bottom:8px}
+.cover-author strong{font-family:"Cinzel Decorative",serif;font-weight:400;font-size:clamp(13px,2vw,17px);color:var(--accent);letter-spacing:2px}
+.scroll-hint{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;animation:fadeUp 1s ease forwards 3.8s;cursor:pointer}
+.scroll-hint span{font-family:"Josefin Sans",sans-serif;font-size:9px;letter-spacing:6px;color:rgba(138,122,90,.4);text-transform:uppercase}
+.scroll-line{width:1px;height:38px;background:linear-gradient(to bottom,var(--accent-dim),transparent);animation:scrollPulse 2s ease-in-out infinite}
+/* CHAPTER */
+.chapter-divider{position:relative;z-index:5;text-align:center;padding:90px 20px 55px;border-top:1px solid rgba(138,122,90,.06)}
+.chapter-label{font-family:"Josefin Sans",sans-serif;font-weight:300;font-size:9px;letter-spacing:8px;color:var(--text-dim);text-transform:uppercase;margin-bottom:18px}
+.chapter-title{font-family:"Playfair Display",serif;font-weight:800;font-size:clamp(24px,5vw,50px);color:var(--text-bright);letter-spacing:2px;font-style:italic}
+.chapter-ornament{margin-top:28px;display:flex;align-items:center;justify-content:center;gap:18px}
+.chapter-ornament::before,.chapter-ornament::after{content:"";display:block;width:55px;height:1px;background:var(--accent-dim)}
+.chapter-ornament span{font-size:8px;color:var(--accent-dim)}
+/* NOVEL TEXT */
+.novel-section{position:relative;z-index:5;max-width:680px;margin:0 auto;padding:0 28px 90px}
+.novel-section p{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:clamp(17px,2.3vw,20px);line-height:2.1;color:var(--text);margin-bottom:1.8em;text-align:left;hyphens:none;word-break:normal;overflow-wrap:break-word}
+.novel-section p:first-child::first-letter{font-size:3.8em;font-weight:300;float:left;line-height:.82;margin:.06em .1em 0 0;color:var(--accent);font-style:italic;font-family:"Playfair Display",serif}
+.novel-section p em{font-style:italic;color:var(--text-bright)}
+.scene-break{text-align:center;margin:3em 0;color:var(--accent-dim);font-family:"Josefin Sans",sans-serif;font-size:11px;letter-spacing:8px;position:relative;z-index:5}
+/* ENTITY LOG */
+.entity-log{background:rgba(5,6,12,.82);border:1px solid rgba(90,15,15,.22);border-left:3px solid var(--red);padding:1.2rem 1.5rem;margin:2.5rem 0;font-family:"Share Tech Mono",monospace;font-size:.78rem;color:rgba(175,130,130,.75);line-height:1.9;position:relative;z-index:5}
+.entity-log-header{font-size:.68rem;letter-spacing:.25em;color:rgba(110,35,35,.65);text-transform:uppercase;margin-bottom:.7rem;padding-bottom:.5rem;border-bottom:1px solid rgba(90,15,15,.12)}
+/* TRANSMISSION */
+.transmission{background:rgba(7,9,14,.78);border:1px solid rgba(138,122,90,.1);border-left:2px solid var(--accent-dim);padding:1.2rem 1.5rem;margin:2.5rem 0;font-family:"Share Tech Mono",monospace;font-size:.78rem;color:var(--text-dim);line-height:1.9;position:relative;z-index:5}
+.transmission-header{font-size:.68rem;letter-spacing:.2em;color:rgba(138,122,90,.45);text-transform:uppercase;margin-bottom:.8rem;padding-bottom:.6rem;border-bottom:1px solid rgba(138,122,90,.07)}
+.static-txt{color:rgba(138,122,90,.22)}
+/* END MATTER */
+.end-matter{position:relative;z-index:5;text-align:center;padding:80px 20px 140px;border-top:1px solid rgba(138,122,90,.06)}
+.end-matter p{font-family:"Josefin Sans",sans-serif;font-weight:200;font-size:9px;letter-spacing:4px;color:var(--text-dim);text-transform:uppercase;margin-bottom:10px}
+.final-line{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:clamp(14px,2vw,17px);color:rgba(175,130,130,.5);letter-spacing:1px;line-height:2;max-width:520px;margin:40px auto 0}
+/* GLITCH */
+.char-glitch{display:inline-block}
+@keyframes cg{0%{transform:translate(0);opacity:1;text-shadow:none}15%{transform:translate(-2px,0);opacity:.8;text-shadow:1px 0 rgba(200,25,25,.7),-1px 0 rgba(25,75,200,.7)}35%{transform:translate(2px,0);opacity:.9;text-shadow:-1px 0 rgba(200,25,25,.5)}55%{transform:translate(0);opacity:1;text-shadow:none}75%{transform:translate(-1px,1px);opacity:.88;text-shadow:1px 0 rgba(25,75,200,.4)}100%{transform:translate(0);opacity:1;text-shadow:none}}
+.glitching{animation:cg .3s steps(1) forwards}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes titleFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes scrollPulse{0%,100%{opacity:.3}50%{opacity:1}}
+@keyframes drip{0%,100%{transform:scaleY(1);opacity:.4}50%{transform:scaleY(1.3);opacity:.7}}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity 1.1s ease,transform 1.1s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+@media(max-width:480px){.novel-section{padding:0 16px 65px}.novel-section p{font-size:16px;line-height:1.95}.chapter-title{letter-spacing:1px}.title-main{font-size:clamp(30px,10vw,54px)}}
+</style>
+</head>
+<body>
+<canvas id="fog-canvas"></canvas>
+<div id="ambient-overlay"></div>
+<div id="tunnel-overlay"></div>
+<canvas id="ff-canvas"></canvas>
+
+<!-- COVER -->
+<section id="cover" data-ch="cover">
+  <div class="pub-line">FAZZBUNNY Entertainment&#8482; &mdash; Original Story &mdash; 2026</div>
+  <div id="title-block">
+    <div class="title-wrap">
+      <div class="sl"></div><div class="sl"></div><div class="sl"></div><div class="sl"></div><div class="sl"></div>
+      <div class="bd"></div><div class="bd"></div><div class="bd"></div>
+      <div class="bs"></div><div class="bs"></div><div class="bs"></div><div class="bs"></div><div class="bs"></div>
+      <div class="title-main" id="title-main">Grey Veil</div>
+    </div>
+    <div class="title-sub" id="title-sub">A &nbsp; N O V E L</div>
+    <div class="title-rule"></div>
+
+  </div>
+  <div class="cover-author"><span>A Novel by</span><strong>Axel Mile Escartin</strong></div>
+  <div class="scroll-hint" id="begin-btn"><span>Begin</span><div class="scroll-line"></div></div>
+</section>
+
+<!-- PROLOGUE -->
+<div class="chapter-divider reveal" data-ch="prologue" id="prologue-start">
+  <div class="chapter-label">Prologue</div>
+  <div class="chapter-title">Before The Fog</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="prologue">
+<p class="reveal">The city was alive on a Tuesday.</p>
+<p class="reveal">That is the part nobody talks about afterward &mdash; not the collapse, not the fog, not the thirty years of silence that followed. They talk about those things endlessly, in classified reports and late-night arguments in government corridors where the coffee is always cold. But nobody talks about the Tuesday. The ordinary Tuesday when the markets were open and the vendors were setting up before dawn and a woman on the third floor of a building near the eastern square was hanging laundry, humming something she had heard on the radio that morning, and did not yet know it would be the last song she would ever hum.</p>
+<p class="reveal">The city had a name. It had streets that flooded every rainy season and a hospital renovated three years prior and a small park where old men played chess on weekend mornings with the focused seriousness of people who had run out of other things to be serious about. It had a research facility that most residents had walked past a thousand times without thinking about it, the way you stopped thinking about anything that had always been there.</p>
+<p class="reveal">ANINO Labs. Established 2003. Medical research. Community outreach. Trusted.</p>
+<p class="reveal">Nobody thought about ANINO Labs on that Tuesday either.</p>
+<div class="scene-break reveal">&mdash; &#9670; &mdash;</div>
+<p class="reveal">The emergency broadcasts started at 3:14 in the morning. Not everyone heard them at first. The sound came through the city's emergency alert system &mdash; a low cycling tone, unfamiliar because it had never been used before. People woke in stages, surfacing from sleep into confused alertness. Lights came on in apartment windows. The tone continued. Then the voice came.</p>
+<div class="transmission reveal">
+  <div class="transmission-header">Emergency Broadcast System &mdash; 03:14:22 &mdash; Auto-Record Active</div>
+  ATTENTION ALL RESIDENTS. THIS IS AN OFFICIAL EMERGENCY NOTICE.<br><br>
+  CONTAINMENT PROTOCOL ALPHA HAS BEEN INITIATED IN DISTRICTS 4 THROUGH 9.<br><br>
+  CIVILIAN EVACUATION IS <span class="static-txt">[ CORRUPTED ]</span> UNDERWAY. PROCEED TO DESIGNATED <span class="static-txt">[ CORRUPTED ]</span><br><br>
+  DO NOT &mdash; <span class="static-txt">[ SIGNAL BREAK &mdash; &mdash; &mdash; &mdash; &mdash; ]</span><br><br>
+  THIS BROADCAST WILL CONTINUE UNTIL <span class="static-txt">[ SIGNAL LOST ]</span>
+</div>
+<p class="reveal">The evacuation routes were blocked within twenty minutes. Not by accident. Not by panic. By design. The military vehicles that appeared at major intersections had arrived too quickly &mdash; staged, pre-positioned, already in place before the broadcast finished its first cycle. Calm voices. Firm hands. The authority uniforms carry at three in the morning when people are frightened and looking for someone to tell them what to do.</p>
+<p class="reveal">Most people followed them. Most people always do. The ones who didn't were already gone by dawn.</p>
+<div class="scene-break reveal">&mdash; &#9670; &mdash;</div>
+<p class="reveal">The fog came with the morning. It was not ordinary fog. The residents who survived long enough to describe it used the same word independently, without having spoken to each other. They called it <em>wrong</em>. It moved against the wind. It thickened around certain buildings as if it had preferences, as if it had been told where to go. It smelled of something chemical and faintly sweet &mdash; the kind of smell that registers as pleasant for exactly one second before the brain reclassifies it as a warning it has no prior experience receiving.</p>
+<p class="reveal">By midmorning the city was silent. By evening the military perimeter was sealed. The official reports cited automated systems, backup generators, fail-safes built into aging infrastructure to explain why the electricity was still running. The official reports were thorough and detailed and completely wrong.</p>
+<p class="reveal">The city had a name once. It had a Tuesday. It had thirty thousand people living their lives inside it without knowing what was underneath. For thirty years the electricity kept running. Nobody could explain why. Nobody went in to find out. Nobody who went in came back out to say.</p>
+<p class="reveal">Until 2048. Until a man who was not the man they thought he was walked through the eastern gate with a device in his wrist and no idea where he was going.</p>
+</section>
+
+<!-- ACT 1 CH 1 -->
+<div class="chapter-divider reveal" data-ch="ch1" id="ch1">
+  <div class="chapter-label">Act One &mdash; Chapter One</div>
+  <div class="chapter-title">The Drop</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch1">
+<p class="reveal">The first thing Elias Vega knew was darkness and the smell of canvas.</p>
+<p class="reveal">The second thing was that the helicopter was descending. He knew it from the pressure change, from the way the rotor pitch shifted when the engine pulled back, from the drop in his stomach that had nothing to do with fear &mdash; or not entirely. He had been managing his breathing for forty minutes and had succeeded in the technical sense: his hands were not shaking, he had not said anything since the third time they told him to shut up. But calm was not the same as not terrified. Calm was just what terrified looked like when it had exhausted its options.</p>
+<p class="reveal">They had put the sack over his head in the holding facility parking lot at 0540. He had been there for six days &mdash; six days of telling the same story to different people in different rooms, watching their expressions complete the transition from skeptical to indifferent. The case file on him was too detailed, too specific, too carefully built to be dismantled by a man who kept saying <em>you have the wrong person</em> in a room where everyone had already decided he was the right one.</p>
+<p class="reveal">He had been a gym membership. A man who liked walking through unfamiliar neighborhoods on his days off, camera in his jacket pocket, noting how buildings changed in character between districts. Large in the way that came from years of consistent training &mdash; large in the specific way that apparently matched the build description of an international federal wanted man who was thirty-seven and had not been photographed clearly in four years. The automated recognition system had flagged him at ninety-four percent confidence. That had been enough for everyone except him.</p>
+<p class="reveal">The helicopter shuddered. The door opened. Hands grabbed the back of his jacket and he was moving &mdash; ducking through the frame by instinct even blind, stepping out onto ground that was not a helipad. Rubble. He stumbled and caught himself on a broken wall, concrete rough and cold through his palm.</p>
+<p class="reveal">&#8220;Wait &mdash;&#8221;</p>
+<p class="reveal">Something hit the ground beside him. The backpack, by the sound. Then the helicopter rose and banked and faded until there was nothing but wind and a sound beneath the frequency of ordinary sound &mdash; low, continuous, more felt than heard. Like something large and dormant breathing very slowly somewhere below him. He pulled the sack off his head.</p>
+<div class="scene-break reveal">&mdash; &#9670; &mdash;</div>
+<p class="reveal">The city looked like a photograph of itself taken after the world had ended and the photographer had waited thirty years to develop it. He was standing on the exposed upper floor of a building whose outer wall was mostly gone &mdash; a concrete platform fifteen meters above a street that was lit by streetlamps that had no business being on. Fog moved through the broken structure with the patience of something that knew it had time. The street below was intact. That was wrong. Cities that were genuinely abandoned did not look like this. This city looked like everyone had stepped away for a moment and the moment had lasted three decades.</p>
+<p class="reveal">Inside the backpack: a flashlight, four batteries, a lighter, a first aid kit, two water bottles, a protein bar. At the bottom, wrapped in cloth: one chocolate bar. Dark chocolate. The expensive kind. He stared at it. He did not know if it was a joke or a gesture or simply what had been available. He put it in his jacket pocket.</p>
+<p class="reveal">He looked at his left wrist. The injection site had mostly healed &mdash; a small raised mark, slightly inside his wrist where the skin was thinner. Something there that was not scar tissue &mdash; denser, foreign, unmoving. He had asked three times what it was. <em>Biometric monitoring. Standard for contaminated zones. Don't worry about it.</em> The third time nobody answered.</p>
+<p class="reveal">He found the stairwell and went down into the city that had no right to still have its lights on. The static started when he reached the street &mdash; a white noise frequency that arrived at the back of his skull without passing through his ears, internal and sourceless. He pressed both hands over both ears and it did not change. He breathed through his nose and told himself it was stress.</p>
+</section>
+
+<!-- ACT 1 CH 2 -->
+<div class="chapter-divider reveal" data-ch="ch2" id="ch2">
+  <div class="chapter-label">Act One &mdash; Chapter Two</div>
+  <div class="chapter-title">The Whisper</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch2">
+<p class="reveal">He had been walking for eighteen minutes when he heard the crying.</p>
+<p class="reveal">Third floor of the building to his left, somewhere dark behind a window with no glass. A child crying &mdash; or the sound of a child crying, which was not the same thing, though he did not know that yet. The sound had the right cadence, the right pitch, the specific broken rhythm of a small person who had been crying for a long time and was running low on energy. It activated something in his chest without asking permission, an involuntary pull toward distress that had him moving toward the entrance before his brain caught up with his feet.</p>
+<p class="reveal">He stopped himself. He stood in the threshold and counted to thirty. He watched the dark window. Nothing moved. The static in his wrist had sharpened when the crying started and then settled when he stopped moving.</p>
+<p class="reveal">Then, from a vent cover at street level fifteen meters ahead, the crying started again. The same crying. Identical &mdash; not a different child, not an echo. The exact same sound reproduced with a precision that was not how sound worked naturally. Elias stood very still and felt something cold move through him. Not fear exactly. Recognition. The primitive recognition of something that had learned to use the signals that activated human instinct against human beings.</p>
+<div class="entity-log reveal">
+  <div class="entity-log-header">Entity Observed &mdash; Designation: THE WHISPER</div>
+  Child-sized mutation. Mimics infant crying with mechanical precision. Hypersensitive to sound. Navigates through ventilation systems. Does not attack while subject remains still and non-reactive. Biological origin: failed Phase 2 variant. Population source: pediatric subjects, 2009&ndash;2014.
+</div>
+<p class="reveal">He did not approach the vent. He walked past it at a measured pace, watching in his peripheral vision without looking directly. The crying continued for eleven seconds after he passed and then stopped cleanly, with the abruptness of a recording cut mid-track. Behind him, from somewhere he could not pin to a specific location, something moved. Fabric dragging on concrete. Slow. Patient. Without urgency. He walked faster. He did not run. Running, something instinctual told him clearly, would be the wrong answer.</p>
+<div class="scene-break reveal">&mdash; &#9670; &mdash;</div>
+<p class="reveal">Over the next hour he catalogued what the city contained. The Husks were most common &mdash; figures in the fog moving with the twitching interrupted gait of nervous systems damaged in a specific way. Partially human in appearance. That was the most disturbing part &mdash; underneath all of it, in the structure of a shoulder, in the shape of a hand, you could still read what they had been before. They were not monsters. They were people who had been made into something else against their will and had survived the making in the worst possible way.</p>
+<p class="reveal">He avoided them by staying in narrow streets where the fog was thinner. He learned their cycles, the windows in each rhythm where they were effectively blind to peripheral stimulus. He learned this by nearly being caught twice and by being very fast in a way that had nothing to do with training and everything to do with adrenaline doing its ancient job.</p>
+</section>
+
+<!-- ACT 1 CH 3 -->
+<div class="chapter-divider reveal" data-ch="ch3" id="ch3">
+  <div class="chapter-label">Act One &mdash; Chapter Three</div>
+  <div class="chapter-title">The Hospital</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch3">
+<p class="reveal">He found the hospital by following the red cross &mdash; faded to dusty pink after thirty years but still recognizable on the upper facade. Seven floors of brutalist concrete that had weathered better than everything around it. The hospital had been built to last. Whatever ANINO Labs had needed to be close to had been built to last even longer.</p>
+<p class="reveal">The front entrance was sealed. The loading bay on the eastern side had a roll-up door seized open eighteen inches off the ground. He lay flat and looked underneath. Dark. The smell of antiseptic so old it had become something organic beneath the chemical. He listened for thirty seconds. Nothing moved. He went under the door.</p>
+<div class="scene-break reveal">&mdash; &#9670; &mdash;</div>
+<p class="reveal">The hospital interior was the most intact space he had found in the city. Climate systems running continuously had preserved it in eerie fidelity to its last occupied morning. Beds still made. Patient charts still clipped to their frames, paper yellowed but handwriting legible. A nurses station on the second floor with a coffee mug on the desk &mdash; empty, clean, as if whoever had been drinking from it had stepped away and would be back presently.</p>
+<p class="reveal">The overhead fluorescents ran at near-full power. The static in his wrist was significantly stronger here. Almost structured. Almost information. Rising and falling with a pattern that was beginning to feel less like noise and more like something trying to communicate in a language he did not yet have the vocabulary for.</p>
+<p class="reveal">He was standing in the ground floor corridor thinking about this when the ceiling moved.</p>
+<p class="reveal">He did not see it move. He felt it. A change in air pressure above him, a displacement, the specific quality of held stillness that a ceiling should not have when something was clinging to it in the dark between the fluorescent panels. Something inverted. Something that had evolved &mdash; or been made &mdash; for this specific architecture, for the spaces between light and ceiling where visibility dropped to nothing.</p>
+<div class="entity-log reveal">
+  <div class="entity-log-header">Entity Observed &mdash; Designation: THE ECHO</div>
+  Upper-body dominant mutation. Blind. Navigates via echolocation &mdash; emits subsonic pulses every 4&ndash;8 seconds. Adheres to ceilings and upper wall surfaces. Reacts violently to sound above 30 decibels. Completely non-reactive to visual stimulus. Biological origin: Phase 3 aerial variant. Subjects sourced from hospital population during 2015 Phase 3 trials.
+</div>
+<p class="reveal">He did not look up. This was not strategy &mdash; it was instinct, older than strategy, telling him clearly: do not look up. Looking up was acknowledgment. Acknowledgment was signal. He walked normally, each step placed carefully. Past the nurses station. Past the elevators &mdash; running, indicators cycling through floor numbers with no one calling them. Through the stairwell door, which he pushed open slowly.</p>
+<p class="reveal">On the ceiling behind him the thing adjusted its position with a sound like wet leather under tension. He went through the door and held it closed behind him and stood on the first landing with his back against the wall and breathed through his nose until his heart came back from wherever it had gone. Then he went down.</p>
+<div class="scene-break reveal">&mdash; &#9670; &mdash;</div>
+<p class="reveal">The sub-basement was not on the fire evacuation map. The map showed basement levels one and two and stopped there. But the stairwell continued past level two. Four flights below the map's lowest point, the stairs ended at a door that should not have existed. Heavy. Reinforced. An ANINO Labs security panel beside it, dark &mdash; power cut specifically to this entrance. Someone had locked this door and then deliberately killed the power to its lock. The kind of decision made by someone who wanted a door to stay locked even if the grid failed.</p>
+<p class="reveal">The static in his wrist peaked here. Almost painful. Almost words. He put his forehead against the cool metal and exhaled. Behind him in the stairwell above something was descending. One flight at a time. Patient. Unhurried. Knowing it had time.</p>
+<p class="reveal">He needed another way in. He needed it now. Then the static split open and a voice came through it, torn apart by interference: <em>&#8220;&mdash; anyone &mdash; frequency &mdash; please &mdash; camp is &mdash;&#8221;</em></p>
+<p class="reveal">Silence. Elias stood four floors below the surface of the city and tried to understand what had just happened to him.</p>
+</section>
+
+<!-- ACT 1 CH 4 -->
+<div class="chapter-divider reveal" data-ch="ch4" id="ch4">
+  <div class="chapter-label">Act One &mdash; Chapter Four</div>
+  <div class="chapter-title">Static</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch4">
+<p class="reveal">He got out through a maintenance shaft on level two. The thing descending reached level three as he pulled the cover closed and stopped &mdash; present on the other side of the wall, not moving. He lay in the shaft and did not breathe for forty seconds. Then it moved away upward. He waited five more minutes before he moved himself.</p>
+<p class="reveal">He found a supply room and sat on the floor among shelves of expired medication and focused on the static. Deliberately, the way you isolated a single instrument in a complicated piece of music &mdash; listening past all the other frequencies for the one that had briefly resolved into a voice.</p>
+<p class="reveal">It took eleven minutes. A woman's voice. Young. Controlled, but only barely &mdash; the control was being maintained with effort, which meant something had happened to disturb it. The voice came in fragments, stronger then weaker as the interference shifted.</p>
+<p class="reveal"><em>&#8220;&mdash; this is agent Mira Santos &mdash; unknown frequency &mdash; if anyone is receiving &mdash; camp under attack &mdash; entities at the eastern perimeter &mdash;&#8221;</em></p>
+<p class="reveal">Static swallowed it. He pressed his palm over the injection site and thought about biometric monitoring, about transmitters, about the fact that a transmitter was also a receiver. He thought about the electromagnetic interference bleeding off whatever was underneath the hospital &mdash; strong enough to reach his wrist implant, strong enough to produce the static he had been hearing since he arrived. Strong enough to carry a signal from outside the quarantine zone on the back of the facility's output.</p>
+<p class="reveal">He pressed his wrist to his mouth and felt profoundly stupid and said: &#8220;Hello.&#8221; The static changed.</p>
+<div class="scene-break reveal">&mdash; &#9670; &mdash;</div>
+<p class="reveal">Forty minutes of broken communication. Her name was Mira Santos. NBI field operations. Inside the quarantine zone for two days on what she described as an official investigation into the electrical grid anomaly. Her camp outside the eastern barrier had been attacked. She was alone. She had improvised a transmission hoping it would reach someone. She had not expected it to work.</p>
+<p class="reveal">What she did not say, but what came through in the pauses: she did not fully trust him. He was on this frequency, inside the zone, with a wrist implant receiving her transmission. None of it made obvious sense and she was too professional to pretend it did.</p>
+<p class="reveal">He told her about the hospital. The sub-basement door. The ceiling in the corridor. The ANINO Labs panel powered down. A long silence. Then: <em>&#8220;I know where the secondary access is. Found it on day one. Didn't go in alone. Eastern side, three blocks from the old market. Building with a blue door &mdash; only blue door on the street. I'll wait.&#8221;</em></p>
+<p class="reveal">Elias looked at the injection site on his wrist. He thought about the thing in the stairwell. He thought about thirty thousand people on a Tuesday morning. He thought about the agents outside who were watching through his eyes right now, and had sent him in so they would not have to come themselves.</p>
+<p class="reveal">&#8220;I'm coming,&#8221; he said.</p>
+</section>
+
+<!-- ACT 1 CH 5 -->
+<div class="chapter-divider reveal" data-ch="ch5" id="ch5">
+  <div class="chapter-label">Act One &mdash; Chapter Five</div>
+  <div class="chapter-title">The Flooded District</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch5">
+<p class="reveal">The eastern district had flooded in 2018 and never drained. The water was black and completely still, reflecting the amber streetlamps in long unbroken lines. Buildings rose out of it from the knee down, facades streaked with thirty years of tideline marks. The streets were canals now. The only dry passage ran along raised maintenance walkways built for infrastructure access, never intended to be the last navigable routes through a drowned neighborhood.</p>
+<p class="reveal">Elias moved with his flashlight off, the static at a medium pitch. He was watching the water. For four minutes it had not moved at all &mdash; not a ripple, not a surface fluctuation from the vibration of his footsteps. Still water in a space this size with a person moving nearby should have registered something. The fact that it was not reacting was not reassurance. It meant something was in it, suspended just below the reflective surface in the dark where the lamplight did not reach, waiting for a reason to move.</p>
+<div class="entity-log reveal">
+  <div class="entity-log-header">Entity Observed &mdash; Designation: THE DROWNED</div>
+  Aquatic-adapted mutation. Water-swollen biology. Can remain fully submerged indefinitely. Detects surface vibration through water pressure sensitivity. Ambush predator &mdash; waits for maximum proximity before surfacing. Moves with extraordinary speed once activated. Biological origin: Phase 2 subjects exposed to compound variants in district water supply, 2011&ndash;2016.
+</div>
+<p class="reveal">He stopped watching the water. He kept his eyes ahead and concentrated on the blue door. Two streets before he found it he heard the Choir &mdash; a sustained multi-layered sound from the north that had originated in human vocal architecture and become something else through three decades of biological drift. Not music. Not a crowd sound. Something that hit frequencies human crying was not supposed to reach. It stopped abruptly. Everything in the flooded district went still. He pressed himself against a wall and counted to one hundred and eighty before moving again.</p>
+<div class="scene-break reveal">&mdash; &#9670; &mdash;</div>
+<p class="reveal">She was nothing like he had imagined from the voice. He had imagined someone older. The woman standing inside the blue door with her back to the wall and a tactical light in her left hand was twenty-six or twenty-seven, with the posture of someone whose body had updated itself in the past forty-eight hours to treat every room as a potential threat. A cut on her forearm, recently dressed. Eyes that covered every part of him in under two seconds and reached a conclusion he could not fully read.</p>
+<p class="reveal">He put his hands up slightly. Just enough. &#8220;Elias Vega.&#8221;</p>
+<p class="reveal">A long moment. &#8220;Mira Santos,&#8221; she said. &#8220;NBI field operations.&#8221; She looked at his wrist. At the injection site. &#8220;They didn't give me one,&#8221; she said.</p>
+<p class="reveal">He kept that observation behind his teeth for now. &#8220;Your camp,&#8221; he said. &#8220;What happened?&#8221;</p>
+<p class="reveal">Something moved across her expression, controlled quickly but not quickly enough. Two days alone, then the camp attacked, then alone again. She was holding it together with the effort of someone for whom falling apart was not a currently available option.</p>
+<p class="reveal">&#8220;Sprawlers. Multiple. The perimeter held four minutes. I was inside the zone when it happened. I was the only NBI personnel inside when it hit.&#8221; She picked up her pack. &#8220;The secondary access is twelve meters south. I needed a reason to go back to it.&#8221;</p>
+</section>
+
+<!-- ACT 1 CH 6 -->
+<div class="chapter-divider reveal" data-ch="ch6" id="ch6">
+  <div class="chapter-label">Act One &mdash; Chapter Six</div>
+  <div class="chapter-title">The Documents</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch6">
+<p class="reveal">They moved through the city differently together than Elias had moved alone. Not faster &mdash; more deliberate, covering each other's angles without discussing it. Mira moved with the efficiency of someone trained for exactly this. Elias moved with the alert improvisation of someone not trained for any environment who had been paying extremely close attention for several hours. Different kinds of useful. Both useful enough.</p>
+<p class="reveal">She did not trust him. He felt this as precisely as he felt the static. She covered him, warned him, shared information &mdash; none of it required trust. Only the pragmatic recognition that two people were statistically more likely to survive than one. He found he did not mind. He had six days of practice operating without being believed.</p>
+<p class="reveal">They found the ANINO Labs research building three blocks from the hospital. Inside: the first place in the city that felt intentionally disturbing rather than accidentally abandoned. Workstations cleared of personal items. Filing cabinets emptied in haste. But the clearing had been incomplete &mdash; individual pages on the floor, one cabinet overlooked in the far corner. The experiments themselves still staged, equipment still set up. Only the documentation of intent had been removed.</p>
+<p class="reveal">They read what remained. Clinical language stripped of moral judgment. Subjects, variants, Phase designations. Mutation rates, behavioral modification, military applications. Containment protocols treated as secondary to the timeline. Phase Four initiation recommended for acceleration three weeks before the collapse.</p>
+<p class="reveal">Mira set down a page. &#8220;The evacuation,&#8221; she said.</p>
+<p class="reveal">&#8220;Was not an evacuation,&#8221; he said.</p>
+<p class="reveal">&#8220;No. The broadcasts were real. The intent was not.&#8221; She looked at him. &#8220;Thirty thousand people.&#8221;</p>
+<p class="reveal">He thought about the woman with the laundry and the old men and the cafe chairs and the bus stop schedule. There was nothing adequate to say. In the corridor outside something dragged itself along the wall with the patient rhythm of something that had long ago learned the building was not going to fight back. They went very still and waited for it to pass.</p>
+</section>
+
+<!-- ACT 1 CH 7 -->
+<div class="chapter-divider reveal" data-ch="ch7" id="ch7">
+  <div class="chapter-label">Act One &mdash; Chapter Seven</div>
+  <div class="chapter-title">The Name</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch7">
+<p class="reveal">They found the name on a wall. Elias turned a corner and his flashlight hit original institutional signage that the hasty clearance had overlooked because it was part of the architecture and not the contents. Black lettering on pale background. The official district name. The ANINO Labs logo. A list of departments and floor designations.</p>
+<p class="reveal">SAN HEREDIO DISTRICT RESEARCH COMPLEX &mdash; EAST WING.</p>
+<p class="reveal">He read it twice. Said the name quietly, half to himself. Mira stopped beside him. &#8220;San Heredio,&#8221; she said. &#8220;You didn't know the name?&#8221; &#8220;The briefing called it the Quarantine District. The Dead Zone in informal reports.&#8221; She looked at the sign for a moment longer. &#8220;San Heredio.&#8221;</p>
+<p class="reveal">She looked at him with the expression she wore when revising her model of something &mdash; a slight recalibration behind her eyes, the look of someone gathering evidence toward a conclusion they hadn't expected to reach. &#8220;You're not him,&#8221; she said. Not an apology. A statement made when evidence has reached a threshold.</p>
+<p class="reveal">&#8220;No,&#8221; he said. She nodded once. Turned from the sign. &#8220;The access point is twelve meters south. False wall in the maintenance corridor. Electrical conduit runs through it and down.&#8221;</p>
+<p class="reveal">He followed her. Behind them the sign said San Heredio in official lettering &mdash; the name the broadcasts had never mentioned, the name replaced in every report with a designation, the name of a place where thirty thousand people had lived and gone silent on a Tuesday thirty years ago. The static in his wrist was at the highest sustained level yet. Pointing downward and inward toward whatever had been running beneath everything for three decades without anyone asking why.</p>
+<p class="reveal">They found the false wall. They went through it. They went down.</p>
+</section>
+
+<!-- ACT 2 CH 8 -->
+<div class="chapter-divider reveal" data-ch="ch8" id="ch8">
+  <div class="chapter-label">Act Two &mdash; Chapter Eight</div>
+  <div class="chapter-title">Below</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch8">
+<p class="reveal">The passage behind the false wall was purpose-built &mdash; lined with conduit housing and cable management systems that had run continuously for thirty years, powering something below with the quiet dedication of infrastructure that had outlasted everyone who built it. The ceiling was low. The floor was clean. Whatever automated maintenance systems ANINO had installed before leaving had kept this corridor clear of the dust and moisture damage covering everything above.</p>
+<p class="reveal">&#8220;How deep?&#8221; Elias asked. &#8220;At least six levels below the hospital basement,&#8221; Mira said, checking corners. &#8220;The official access door you found is sealed. This route bypasses it. ANINO built two access systems &mdash; the official one requires the security panel. This one requires knowing it exists.&#8221;</p>
+<p class="reveal">The static in his wrist sharpened with every meter they descended. No longer background &mdash; directional now. A pull. The device behaving less like a monitoring implant and more like something with an agenda of its own. He pressed two fingers over the site and felt warmth that had not been there before. The facility below was activating it. Preparing it for something.</p>
+<div class="scene-break reveal">&mdash; &#9670; &mdash;</div>
+<p class="reveal">The facility opened beneath them like something that had been waiting a very long time for someone to arrive and see it properly. Enormous. The sheer spatial fact of a structure existing this far below a city that had no idea it was here. Corridors branching from a central junction, each lit by fluorescents. Climate controlled. The air cold and clean with a faint chemical undercurrent &mdash; not quite antiseptic, not quite industrial, entirely wrong in a way that sat in the back of the throat like a warning.</p>
+<p class="reveal">Automated systems had been running all of it for thirty years. Not just power &mdash; ventilation, temperature regulation, lab preservation, security protocols maintaining operational readiness for a facility abandoned mid-experiment. Everything exactly as left on the day the evacuation order was given above. Everything waiting.</p>
+<p class="reveal">&#8220;They left it running,&#8221; Elias said. &#8220;They didn't leave it,&#8221; Mira said quietly. &#8220;They finished what they were doing and locked the door and made sure the systems kept running and went somewhere else and kept going.&#8221; She was right. That was worse. Abandonment implied lost control. This was completion followed by strategic withdrawal. The device in his wrist pulsed. Warm. Directional. Pointing east.</p>
+</section>
+
+<!-- ACT 2 CH 9 -->
+<div class="chapter-divider reveal" data-ch="ch9" id="ch9">
+  <div class="chapter-label">Act Two &mdash; Chapter Nine</div>
+  <div class="chapter-title">Two Sounds at Once</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch9">
+<p class="reveal">The laboratory corridor was forty meters long and contained both of them at the same time.</p>
+<p class="reveal">Mira saw the Echo first. She stopped moving before she said anything &mdash; one hand at her side, palm flat toward Elias, the universal language of <em>do not take another step</em>. He stopped. He listened. The subsonic pulse from the ceiling hit at irregular intervals, felt in the chest rather than heard in the ear. The Echo was directly above the midpoint of the corridor, suspended in the dark between two blown fluorescent panels. Twenty meters ahead of them. Twenty meters of corridor they needed to cross to reach the archive junction.</p>
+<p class="reveal">Then the crying started from a vent at floor level to their right. Close. Very close. The Whisper had followed them down.</p>
+<p class="reveal">Elias understood the problem in the same moment Mira did. The Echo above &mdash; blind, navigating by sound, reacting violently to anything above thirty decibels. The Whisper to their right &mdash; tracking movement, activated by stillness-breaking, most aggressive when a subject attempted to flee. Two entities. Two completely incompatible survival rules occupying the same space simultaneously. They could not make sound. They could not stay still. They were trapped between both.</p>
+<p class="reveal">Mira looked at him. He looked at her. Forty meters of corridor. A ceiling they could not touch. A vent they could not acknowledge. She pointed at her feet. At the floor. At the pattern of her step &mdash; toe first, weight distributed, the walk of someone who had been in this city long enough to have learned how to move through it on instinct. She pointed at him. Then at the far end of the corridor. He nodded. Once.</p>
+<p class="reveal">They moved. Together. Forty meters at the pace of someone trying not to exist.</p>
+<div class="scene-break reveal">&mdash; &#9670; &mdash;</div>
+<p class="reveal">At meter twenty-two the Whisper's crying intensified. Not louder &mdash; faster. The cadence changing from its mechanical imitation of distress into something with urgency underneath it. It had not found them yet. It was searching. The searching was getting closer to successful. At meter thirty-one the Echo pulsed twice in rapid succession &mdash; the double pulse he had not heard before, which was the echolocation equivalent of attention. Something in the corridor below it had changed. The warmth of two bodies moving through space that had been empty for thirty years.</p>
+<p class="reveal">At meter thirty-eight Mira's boot found a section of floor where the drainage channel had cracked. The sound was small. A sound a mouse might make.</p>
+<p class="reveal">In the corridor above, the Echo dropped.</p>
+<p class="reveal">They ran the last two meters. Through the junction door. Mira pulled it closed behind them with one hand over the latching mechanism to silence the click. On the other side the corridor erupted &mdash; the Echo's landing impact, the Whisper's cry shifting from search to alert, two sets of movement patterns colliding in the space they had just left. Two entities finding each other instead of them.</p>
+<p class="reveal">They stood on the other side of the door in the archive anteroom and breathed in the silence of a very narrow thing. &#8220;You didn't panic,&#8221; Mira said. Not a compliment. An observation. &#8220;I panicked internally,&#8221; he said. &#8220;Very thoroughly.&#8221; She looked at him for a moment. Almost something. Then she turned toward the archive corridor. &#8220;Keep moving.&#8221;</p>
+</section>
+
+<!-- ACT 2 CH 10 -->
+<div class="chapter-divider reveal" data-ch="ch10" id="ch10">
+  <div class="chapter-label">Act Two &mdash; Chapter Ten</div>
+  <div class="chapter-title">The Subjects</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch10">
+<p class="reveal">The laboratory wing was the worst thing Elias had seen since he arrived. Not the entities. Not the fog. The laboratory wing was documented and labeled and organized with the methodical clarity of serious scientific work, and serious scientific work had produced this.</p>
+<p class="reveal">Sealed transparent chambers lined the walls in rows. Each one contained a subject preserved in clear fluid, suspended in the arrested state of something neither dead nor living in any way that could be called life. They were partially human. The biology had been altered &mdash; a spectrum running from subjects that looked almost normal at distance to subjects bearing only structural traces of what they had been. The mutations were not random. They were organized around specific biological objectives: enhanced sensory processing, structural reinforcement, behavioral architecture modification, suppression of autonomous cognition in favor of stimulus-response programming.</p>
+<p class="reveal">These were not accidents. None of it was accident. ANINO Labs had been building something. The subjects had names in the early files. Then numbers. Then variant designations. The transition from name to number to designation tracked exactly with the phase progression.</p>
+<p class="reveal">&#8220;How many?&#8221; Elias asked. &#8220;Sixty-three in this wing,&#8221; Mira said without looking up from the documentation. &#8220;But this is only the preserved archive. The live population &mdash; what's in the streets above &mdash; was the operational output.&#8221;</p>
+<p class="reveal">He thought about the Whisper in the vent. The thing on the hospital ceiling. The Husks in the market district with their interrupted gait. He thought about them differently now. Not as monsters the city had produced. As people the city had been used to produce. &#8220;The civilians,&#8221; he said. &#8220;Phase Two through Four subjects were drawn from the civilian population,&#8221; Mira said. &#8220;San Heredio was not a city that had a research facility in it. It was a research population that had a city built around it for cover. The residents lived normal lives for years. The experiments were conducted through the water supply, the air management systems, the community clinic that ANINO operated.&#8221;</p>
+<p class="reveal">She did not pick up another file for a full minute. Elias looked at the rows of preserved subjects. At the clinical documentation of thirty thousand lives being used as raw material for a project that had never considered them at all. The device in his wrist pulsed again. Pointing deeper.</p>
+</section>
+
+<!-- ACT 2 CH 11 -->
+<div class="chapter-divider reveal" data-ch="ch11" id="ch11">
+  <div class="chapter-label">Act Two &mdash; Chapter Eleven</div>
+  <div class="chapter-title">The Rooftop</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch11">
+<p class="reveal">The Sprawler found them near the archive junction exit. Elias heard it before he saw it &mdash; the specific speed of something crossing overhead through the maintenance shafts, a sound like very fast fingers on a keyboard translated into something biological and large. Mira grabbed his jacket and pulled him into a side corridor without discussion and they ran and the thing ran faster and the corridor ended in a maintenance shaft that went up and Elias went up first because Mira pushed him up first and the Sprawler hit the corridor wall below them at a speed that left a three-meter dent in the reinforced paneling.</p>
+<div class="entity-log reveal">
+  <div class="entity-log-header">Entity Observed &mdash; Designation: THE SPRAWLER</div>
+  Long-limbed predator variant. Extreme speed &mdash; capable of 40+ km/h across open surfaces. Navigates both horizontal and vertical architecture with equal efficiency. Highly territorial. Activated by fleeing movement. Phase 4 military application prototype: pursuit and containment. Biological origin: subjects selected for structural mutation trials, 2016.
+</div>
+<p class="reveal">The maintenance shaft deposited them on the roof of a building at the district's edge. Night &mdash; or what passed for night in a city where the fog swallowed the sky and the streetlamps ran their amber cycle without knowing what hour it was. Elias sat against the roof access housing and became aware that his right leg was bleeding where the Sprawler had caught the edge of his calf. Not deep. Deep enough to matter.</p>
+<p class="reveal">Mira was checking the wound before he finished processing it was there. &#8220;Twenty minutes minimum,&#8221; she said. &#8220;We can't stop for twenty minutes.&#8221; &#8220;Then you bleed through it and we stop when your body decides for you.&#8221; She was already into the first aid kit. &#8220;Twenty minutes. Then we move.&#8221;</p>
+<p class="reveal">He looked out at the fog-covered city. The amber glow of streetlamps bleeding upward through the grey. The electricity running its patient cycle through streets it was never supposed to still be running through. He thought about how the fog meant there was no day or night here. No sunrise to tell him how long he had been inside. Only the ache in his legs and the dryness in his mouth and the fact that he had eaten half a protein bar and one square of a chocolate bar and could not tell if that represented eight hours or eighteen.</p>
+<p class="reveal">&#8220;How long have you been awake?&#8221; he asked. &#8220;I don't count anymore,&#8221; she said. &#8220;Counting makes it worse.&#8221;</p>
+<div class="scene-break reveal">&mdash; &#9670; &mdash;</div>
+<p class="reveal">He did not mean to fall asleep. His body decided for him in the way bodies decided things when they had been running on adrenaline past the point where adrenaline was capable of making the argument anymore. One moment he was looking at the fog. The next moment there was no moment. Just the absence of moments. And then the absence ended and he was awake and could not move.</p>
+<p class="reveal">Not paralyzed &mdash; that was too clinical a word, too distant from the reality of it. He was awake and aware and completely unable to move any part of his body below his eyes, which were open and working and looking at the fog above the rooftop and registering, in the edges of his peripheral vision, that something had joined him on the roof while he was not conscious to prevent it.</p>
+<p class="reveal">It was at the rooftop's edge. Standing. Perfectly still. Facing him. Impossibly tall &mdash; the proportions wrong in the specific way that made the building behind it feel suddenly compressed, as if the architecture had shrunk to accommodate something that should not fit within normal architectural scale. A silhouette. Not quite solid. Not quite not solid. The fog moved around it rather than through it.</p>
+<p class="reveal">It was looking at him. He could not have said why he knew this. There were no visible eyes. Nothing that could be pointed at and called a face. But the quality of its stillness was directional. The quality of its presence was attention. And its attention was on him.</p>
+<div class="entity-log reveal">
+  <div class="entity-log-header">Entity Observed &mdash; Designation: THE TALL ONE</div>
+  Extreme height variant &mdash; estimated 3.2 to 3.8 meters. Skeletal elongation across all major bone structures. Appears at thresholds, rooftop edges, end of corridors. Does not approach. Does not retreat. Remains in place until observed directly, at which point it relocates outside the observer's visual field without detectable movement. Behavioral classification: observation. Purpose: unknown. Biological origin: unconfirmed. May represent Phase 4 independent evolution rather than directed mutation.
+</div>
+<p class="reveal">He tried to move. His body did not respond. Not even his fingers. Not even a twitch. He lay flat on the roof and looked at the thing at the edge and the thing looked back and did not approach and did not leave and the static in his wrist was completely silent &mdash; not low background hum, not interference peaks, absolute silence. Silence from the device meant even the technology in his body was holding its breath.</p>
+<p class="reveal">He did not know how long it lasted. The paralysis lifted between one breath and the next. He sat up. He looked at the rooftop edge. The Tall One was gone &mdash; not fled, simply no longer present, with the absence of something that had decided to be elsewhere rather than the absence of something that had moved away.</p>
+<p class="reveal">On the roof surface around where he had been lying: marks. Scratches in the weathered concrete. Not from nails or claws &mdash; from something pressed against the surface with sustained pressure, as if whatever had been here had crouched beside him for some time, close enough to touch him, and had not.</p>
+<p class="reveal">It had been there. It had been real. It just hadn't needed to do anything yet. Mira was at the roof access, watching him. She had not been asleep. &#8220;You were out for eleven minutes,&#8221; she said. &#8220;I was about to wake you.&#8221; He looked at the scratches. She looked at the scratches. Neither of them said what the scratches meant because neither of them needed to. &#8220;Can you walk?&#8221; she asked. &#8220;Yes,&#8221; he said. They went back down.</p>
+</section>
+
+<!-- ACT 2 CH 12 -->
+<div class="chapter-divider reveal" data-ch="ch12" id="ch12">
+  <div class="chapter-label">Act Two &mdash; Chapter Twelve</div>
+  <div class="chapter-title">The Weight</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch12">
+<p class="reveal">The archive held the full San Heredio population registry, cross-referenced with Phase enrollment data going back to 2003. Names and ages and family units. Health records. Exposure schedules for the compounds delivered through municipal water and the ANINO community clinic. Behavioral observation logs kept by ANINO personnel embedded in the district &mdash; teachers, health workers, local business contacts &mdash; tracking Phase progression in the general population without their knowledge.</p>
+<p class="reveal">Elias sat in the archive room and read the names. He read them the way you read something that you know you will not be able to put down afterward. Not because it would change anything. Because someone should have read them before now and no one had.</p>
+<div class="scene-break reveal">&mdash; &#9670; &mdash;</div>
+<p class="reveal">The thing in his chest happened thirty minutes into the reading. Not a sound. Not a movement. A pressure. Something settling onto his chest from above with a weight that his chest registered as real even though when he looked down there was nothing there. He sat very still. The static in his wrist was doing the same thing it had done on the rooftop &mdash; complete silence. Not absence of signal. Silence the way a room was silent when it was full of something choosing not to make noise.</p>
+<p class="reveal">He looked at the ceiling. He looked at the room around him. He was not asleep. He was completely awake and the pressure on his chest was real and was increasing incrementally and was now also present at his shoulders, pinning him against the back of the chair. The specific weight of something that was not there but was leaning over him from a position directly above and forward of his face.</p>
+<p class="reveal">He looked at the small mirror panel on the archive room's wall &mdash; a safety mirror, installed at an angle to allow visibility of the room's blind corner from the entrance. In the mirror he could see himself: sitting in the chair, file in hands, chest compressed, a slight indent in his jacket at the sternum where the weight was concentrated. He could see himself. He could not see what was on him.</p>
+<div class="entity-log reveal">
+  <div class="entity-log-header">Entity Observed &mdash; Designation: THE WEIGHT</div>
+  Non-visible in direct observation. Detectable only in mirrors, reflective surfaces, and through physical pressure on subjects. Causes localized paralysis through sustained pressure application to chest and shoulder regions. Does not cause physical injury. Appears to observe subject's face during contact. Departure: sudden and undetectable. Biological origin: unknown. Possibly related to Tall One variant. Classification: inconclusive.
+</div>
+<p class="reveal">He did not struggle against it. He had learned from the rooftop. He sat very still and breathed carefully and kept his eyes on the mirror and held the file in his hands and waited. Whatever was on him was not trying to harm him. It was trying to look at him. The physical weight of attention. Something looking very closely at a face it found interesting.</p>
+<p class="reveal">Mira came through the archive door four minutes later. The pressure lifted immediately &mdash; instantly, with the absence of something that did not want to be seen by a second person. She looked at him. He was sitting in the chair with his jacket slightly compressed at the sternum and the expression of someone who had been very still for a very specific reason. &#8220;Are you alright?&#8221; &#8220;Something was here,&#8221; he said. &#8220;I know,&#8221; she said. &#8220;I felt it in the corridor. The air went wrong.&#8221;</p>
+<p class="reveal">She sat down at the other archive station and opened a cabinet and started reading. They read together in the silence of a room that had just had something in it, and the reading was what it was &mdash; thirty thousand names, thirty thousand lives, a city used as raw material by people who had never needed to feel the weight of what they were doing because they had arranged things so the weight fell on everyone else.</p>
+</section>
+
+<!-- ACT 2 CH 13 -->
+<div class="chapter-divider reveal" data-ch="ch13" id="ch13">
+  <div class="chapter-label">Act Two &mdash; Chapter Thirteen</div>
+  <div class="chapter-title">Choir and Sprawler</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch13">
+<p class="reveal">The archive exit route took them through a different corridor than their entry point &mdash; Mira's mapping showed it connecting to the sub-level junction more directly. What the mapping did not show, because it was based on electrical routing and not on biology, was that the Choir used this corridor between 2200 and 0400 hours in whatever timezone the city's automated systems still ran on.</p>
+<p class="reveal">They heard it when they were already committed to the corridor. No way back &mdash; the archive door had a one-way emergency lock that had engaged behind them, a safety feature from 2018 still running its automated schedule with no awareness that there was no emergency to contain. Forty meters of corridor ahead. The Choir at the far end, near the junction, its layered vocalization hitting the walls and coming back wrong &mdash; echoes doing in enclosed spaces what echoes did, the sound becoming something other than it had started as by the time it reached them.</p>
+<p class="reveal">&#8220;The light,&#8221; Mira said quietly. She was not looking at him. She was looking at the tactical light in her own hand and the flashlight clipped to his pack strap. The Choir reacted violently to light. Any light above ambient. They were carrying two sources in a corridor with only emergency floor-level lighting.</p>
+<p class="reveal">He turned off the flashlight. She turned off the tactical light. They stood in dim red floor strips &mdash; just enough to distinguish wall from void &mdash; and listened to the Choir forty meters ahead.</p>
+<p class="reveal">Then the Sprawler entered the corridor from a shaft at the twenty-meter mark behind them. It did not charge. That was the first thing Elias noticed &mdash; the Sprawler had arrived and was not charging. The Choir was still vocalizing at the far end. Something was happening. The Choir's layered frequencies were hitting something in the Sprawler's sensory processing that caused a stutter in its attack sequence. A biological incompatibility between two entities from different experimental phases who had never been designed to share space.</p>
+<p class="reveal">Mira took Elias's arm and started moving. Not fast. Not slow. Exactly the pace of someone who understood they were inside a narrow window between two things that had not yet resolved their incompatibility, and that the window would close the moment either entity recalibrated.</p>
+<p class="reveal">They reached the junction. They went through it. Mira activated an emergency bulkhead behind them that sealed the corridor &mdash; another automated system running its thirty-year schedule. From behind the bulkhead came two separate sounds: the Choir, and the Sprawler, and the sound of the two of them in the same space arriving at a conclusion about each other. Elias and Mira did not stop to listen to what the conclusion was. They kept moving.</p>
+</section>
+
+<!-- ACT 2 CH 14 -->
+<div class="chapter-divider reveal" data-ch="ch14" id="ch14">
+  <div class="chapter-label">Act Two &mdash; Chapter Fourteen</div>
+  <div class="chapter-title">Thirty Thousand</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch14">
+<p class="reveal">They found a safe room on the facility's fourth sub-level &mdash; a sealed monitoring station with a working lock and air filtration. They ate. Mira had rations in her pack that were better than his protein bar. They sat on opposite sides of the room and ate and did not talk for a while, which was its own kind of conversation.</p>
+<p class="reveal">&#8220;My father signed the original zone designation,&#8221; Mira said. &#8220;In 2018. The quarantine order. He was on the emergency response committee.&#8221; Elias looked at her. &#8220;He didn't know,&#8221; she said, and the way she said it told him she was not certain she believed it.</p>
+<p class="reveal">&#8220;The official mission,&#8221; he said carefully. &#8220;Who authorized it?&#8221; &#8220;Commander Reyes. NBI Special Operations.&#8221; &#8220;Seven agents for an electrical anomaly investigation in a classified quarantine zone.&#8221;</p>
+<p class="reveal">She looked at him with the expression of someone who has heard a sentence that rearranges several things simultaneously. &#8220;Don't,&#8221; she said quietly. &#8220;I'm not saying your father. I'm saying the operation wasn't for the electrical anomaly.&#8221;</p>
+<p class="reveal">A long silence. The facility hummed. The monitoring panel cycled through its checks. The files said what they said with the patient indifference of thirty-year-old truth. &#8220;I know,&#8221; she said finally. &#8220;I knew it when the camp was hit and no one responded on the extraction frequency.&#8221;</p>
+<p class="reveal">He nodded once. She was arriving where she needed to arrive and the pace was hers to set. After a moment she began cross-referencing files from her pack, converting horror into evidence. He watched her and thought that this was the most frightening and most useful thing he had seen since he arrived in the city. He ate the chocolate bar. He shared half of it. She took it without looking up from the files. Something about this felt like the most honest moment of trust they had managed so far.</p>
+</section>
+
+<!-- ACT 2 CH 15 -->
+<div class="chapter-divider reveal" data-ch="ch15" id="ch15">
+  <div class="chapter-label">Act Two &mdash; Chapter Fifteen</div>
+  <div class="chapter-title">The Agents Outside</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch15">
+<p class="reveal">The transmission came through the static at 0340 by Elias's watch. Not fragmented. Not filtered through interference. Clear, deliberate, close.</p>
+<p class="reveal">A voice he recognized from the holding facility. Commander Reyes. The tone of someone who had decided that direct communication was now less risky than continued silence.</p>
+<p class="reveal"><em>&#8220;You've done well. We've been tracking your progress. The archive location is confirmed. Proceed to the classified access point &mdash; the device will open it. Secure the Phase Four documentation and the robotics files. Leave everything else.&#8221;</em></p>
+<p class="reveal">Elias looked at Mira. She had heard it. The static transmitted through his wrist was audible at close range and she had been close. Her expression was completely controlled and completely unreadable.</p>
+<p class="reveal"><em>&#8220;Agent Santos &mdash; your extraction will be arranged once the files are secured. The official mission report will reflect standard investigative findings. No further action required on either of your parts.&#8221;</em></p>
+<p class="reveal">The transmission ended. Neither of them spoke. &#8220;They're inside the zone,&#8221; she said. &#8220;They've been watching through my implant the whole time,&#8221; he said. &#8220;They know exactly where we are and what we've found.&#8221;</p>
+<p class="reveal">She looked at him with something past anger &mdash; something that had burned through anger and arrived at a clear cold practical place. &#8220;If we do what they say &mdash; secure the files, hand them over &mdash;&#8221; &#8220;We become the people who were in San Heredio when someone decided we couldn't be,&#8221; he said. A beat. &#8220;Yes. That is also what I was thinking.&#8221;</p>
+<p class="reveal">She picked up her pack. &#8220;We need everything in the archive. Not just what they want. And we need a way out that Reyes doesn't control.&#8221; &#8220;We need to find that too.&#8221; &#8220;Then we move fast,&#8221; she said. &#8220;Before they get to us.&#8221;</p>
+</section>
+
+<!-- ACT 3 CH 16 -->
+<div class="chapter-divider reveal" data-ch="ch16" id="ch16">
+  <div class="chapter-label">Act Three &mdash; Chapter Sixteen</div>
+  <div class="chapter-title">The Vault</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch16">
+<p class="reveal">The device stopped being passive at 0418 hours. The transition was not subtle &mdash; a shift from warmth to heat in the injection site, from directional pressure to something more deliberate. The static resolved completely for the first time into a clear steady signal. Not a voice. Not information. A frequency with a direction and the direction was unambiguous.</p>
+<p class="reveal">&#8220;Something changed,&#8221; he said. &#8220;I know. I can hear it. The frequency shifted.&#8221;</p>
+<p class="reveal">A door at the end of the archive corridor &mdash; heavier than the others, reinforced, with a security panel running on full power. Green status light. On for thirty years. Waiting for exactly this. The device in his wrist moved toward it the way a compass moved toward north. Not pulled. Oriented. Designed for this door from the inside of a human being rather than from a keycard &mdash; because keycards could be stolen and biological signatures inside living tissue were significantly harder to replicate without the living tissue.</p>
+<p class="reveal">He was the keycard. He was the code. He held his wrist to the panel. The panel read it. The green light pulsed once. The door unlocked.</p>
+<p class="reveal">Behind them from the direction of the access corridor: footsteps. Multiple. Moving with purpose. Human footsteps. Fast. Reyes's agents. Inside the facility now. Waiting for him to open the door before moving. &#8220;Go,&#8221; Mira said. They went through the door.</p>
+<div class="scene-break reveal">&mdash; &#9670; &mdash;</div>
+<p class="reveal">The classified vault was enormous and cold and lit with precision LED banks and organized around a central aisle with sealed storage cases on either side. At the far end: a workstation bank still running its standby screens, still maintaining whatever data it had been left to maintain for thirty years.</p>
+<p class="reveal">And between the storage rows, in alcoves built specifically to house them: the prototypes. Humanoid. Military-grade. Each one standing in its alcove with the completeness of finished engineering &mdash; no trailing cables, no provisional components. Operational models. Dormant, systems down, sensor arrays dark. Standing in the specific arrested stillness of machines that were not off but waiting. Different from off in a way that was immediately felt.</p>
+<p class="reveal">&#8220;Phase Four,&#8221; Mira said. &#8220;Phase Four was biological,&#8221; he said. &#8220;The mutations &mdash;&#8221; &#8220;Were proof of concept,&#8221; she said. &#8220;This is the application. This is what the biological research was building toward.&#8221; She moved to the workstation. &#8220;The mutations demonstrated that biology could be optimized for military objectives. These are what you build when the proof of concept succeeds.&#8221; Behind them the door was still open. The footsteps in the corridor were closer.</p>
+</section>
+
+<!-- ACT 3 CH 17 -->
+<div class="chapter-divider reveal" data-ch="ch17" id="ch17">
+  <div class="chapter-label">Act Three &mdash; Chapter Seventeen</div>
+  <div class="chapter-title">Project Veil</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch17">
+<p class="reveal">The workstation gave up its files without resistance. Mira transferred everything she could to her documentation device and kept reading as she transferred.</p>
+<p class="reveal">&#8220;Project Veil is not the mutation program,&#8221; she said. &#8220;Project Veil is the complete architecture. Every TRIAS Corp subsidiary program. San Heredio was one component.&#8221; &#8220;One component of what?&#8221; &#8220;A system designed to end the current world structure and replace it with one that ORDEN controls completely.&#8221; She said it without dramatics because the files said it without dramatics. &#8220;The biological phase produced the mutation variants and the behavioral research that informed the robotics targeting systems. The mechanical phase &mdash; what's in those alcoves &mdash; is the deployment vehicle. And there is a third phase that these files reference but don't fully describe.&#8221;</p>
+<p class="reveal">&#8220;Where is the third phase?&#8221; &#8220;The orbital infrastructure,&#8221; she said. &#8220;The word they use is <em>cleansing</em>.&#8221;</p>
+<p class="reveal">He held that word in his mind. What it meant at the scale these files were operating at. What cleansing meant when the people planning it had biological research to make the survivors manageable, mechanical systems to enforce the new order, and orbital infrastructure to execute the removal of everything that preceded it. San Heredio was a test. Thirty thousand people were the test population for a program always intended to scale. And the test had succeeded. That was in the files too. Program had achieved its objectives. Test was complete. What remained was the operational archive of a successful proof of concept, waiting for the day when someone needed to come back and collect the data.</p>
+<p class="reveal">Today was apparently that day. &#8220;Almost done,&#8221; Mira said. The footsteps reached the door.</p>
+</section>
+
+<!-- ACT 3 CH 18 -->
+<div class="chapter-divider reveal" data-ch="ch18" id="ch18">
+  <div class="chapter-label">Act Three &mdash; Chapter Eighteen</div>
+  <div class="chapter-title">The Confrontation</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch18">
+<p class="reveal">There were four of them. Plain tactical clothing, nothing attributable. Reyes led. He looked at Elias with the disorientation of a man who had been watching through someone else's eyes for twenty hours and was now encountering that person in direct physical space for the first time.</p>
+<p class="reveal">&#8220;The documentation device,&#8221; he said, looking at Mira. &#8220;Hand it over and we all leave.&#8221;</p>
+<p class="reveal">She looked at him with something older than the controlled professional neutrality she had worn their entire time in the city &mdash; something that had worked through the hours and the archive rooms and the population files and arrived at a place past most of the useful emotions and running on something more fundamental.</p>
+<p class="reveal">&#8220;The mission brief,&#8221; she said. &#8220;Document the electrical anomaly. Report findings. You sent us into a classified quarantine zone to activate a biological implant in a man you framed for a federal crime, open a vault requiring his specific biological signature, and retrieve classified files that would have gotten both of us killed the moment you had them.&#8221;</p>
+<p class="reveal">&#8220;Mira &mdash;&#8221;</p>
+<p class="reveal">&#8220;The camp was hit because you called the Sprawlers to it. I found the frequency &mdash; the same one running the facility systems. Someone with access directed three Sprawlers to the eastern perimeter on day two, after I reported the electrical routing finding. After you knew I had found what you needed and you no longer needed the camp intact.&#8221;</p>
+<p class="reveal">Silence in the cold vault. Two of Reyes's agents had adjusted positions during her speech. One of them &mdash; young, twenty-four at most &mdash; was looking at the prototypes in their alcoves with an expression that was not agreement with his commander. The look of someone for whom the gap between what they had been told and what the room was telling them had become too wide to bridge with professionalism. Reyes read the look. He was experienced enough to know the calculation had shifted.</p>
+<p class="reveal">Elias picked up a sealed case from the nearest storage row. &#8220;You already have everything. You've been watching through my eyes for twenty hours. You don't need the documentation device. You want to make sure nothing comes out of here that you don't control.&#8221;</p>
+<p class="reveal">The young agent &mdash; Velasco &mdash; looked at his commander with an expression that was not agreement. Mira saw it. &#8220;How much did he tell you about this operation?&#8221; she said to Velasco, not Reyes. &#8220;About what was actually in here. What it meant. What TRIAS Corp built in this city.&#8221;</p>
+</section>
+
+<!-- ACT 3 CH 19 -->
+<div class="chapter-divider reveal" data-ch="ch19" id="ch19">
+  <div class="chapter-label">Act Three &mdash; Chapter Nineteen</div>
+  <div class="chapter-title">Fracture</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch19">
+<p class="reveal">The provisional arrangement between Elias, Mira, Reyes, and his remaining agents held long enough to get past the vault, down the corridor, and to the base of the north access stairwell. It held because they all needed the same thing &mdash; out of the facility &mdash; even if they disagreed completely about what happened after that.</p>
+<p class="reveal">On level two of the ascent, Reyes stopped. He turned. He looked at the documentation device in Mira's hand with the specific expression of someone who has run a calculation to its end and found the answer he already knew. &#8220;The broadcast you scheduled,&#8221; he said. &#8220;How long?&#8221; &#8220;Two hours from now,&#8221; she said.</p>
+<p class="reveal">He looked at her for a long moment. The same calculation, running again, reaching the same answer.</p>
+<p class="reveal">Velasco moved. Not toward Mira &mdash; toward Reyes. The movement was small and the position it put him in was specific and Reyes read it and made his own adjustment and the corridor was suddenly a place where four people with different agendas and different information were occupying a space that had room for two.</p>
+<p class="reveal">Elias moved Mira toward the stairwell door. Not a tactical decision &mdash; his body decided, the same way it had decided in the hospital corridor, in the flooded sub-level when the water moved. Not strategy. The older thing underneath strategy, running its ancient program. They went through the door and up the remaining level and through the sub-basement of the hospital and through the service exit onto the street of San Heredio at 0458 hours.</p>
+<p class="reveal">The fog still present. The electricity still running. The sky above the city still the same closed grey it had been when he arrived, giving nothing away about what hour it was or how long he had been inside.</p>
+<p class="reveal">He did not hear shots from the stairwell. He heard voices &mdash; briefly, then nothing. He kept moving. Mira kept moving beside him and did not look back and he took this as guidance and did not look back either.</p>
+<div class="scene-break reveal">&mdash; &#9670; &mdash;</div>
+<p class="reveal">They reached the eastern barrier at 0511 hours. It opened &mdash; Mira had a command override in the documentation device she had found in the archive corridor and had not mentioned until she needed it. The barrier opened and the fog of the city pressed against the gap from the inside and they stepped through and the barrier closed behind them and San Heredio was on the other side, still running its electricity, still holding its fog, still keeping its thirty-year patience with the absolute certainty of a city that knew the truth it contained was not going anywhere.</p>
+<p class="reveal">The broadcast went out at 0630 hours. Seventeen frequencies. Four jurisdictions. Three that were not under any authority TRIAS Corp or ORDEN or Commander Reyes could touch. Whether it was enough, they would not know for some time. The files described the scale of something that had been building for twenty years, and the people best positioned to act on the description were the same people who had built their careers inside systems compromised by the same organizations the description described. What they had was the truth and the record of it and the hope that somewhere in the system was a person with the clearance and the integrity and the willingness to carry both of those things toward a consequence. They had had to bet on that. They had no other bet available.</p>
+</section>
+
+<!-- ACT 3 CH 20 -->
+<div class="chapter-divider reveal" data-ch="ch20" id="ch20">
+  <div class="chapter-label">Act Three &mdash; Chapter Twenty</div>
+  <div class="chapter-title">The Silhouette</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch20">
+<p class="reveal">In the classified vault beneath the hospital district of San Heredio, the lights stayed on.</p>
+<p class="reveal">The climate systems maintained their parameters. The data systems ran their patient automated cycles. The twelve prototype units stood in their alcoves with the arrested stillness of machines that were not off but waiting, their sensor arrays dark, their targeting protocols loaded and confirmed and holding in the dormant state they had been in since 2018.</p>
+<p class="reveal">At the far end of the vault, in an alcove separate from the others, the thirteenth unit stood apart.</p>
+<p class="reveal">It was different from the twelve. More complete. More considered. Built at a different stage of the program, incorporating the full output of Phase Four in its architecture in ways the earlier prototypes had not been built to incorporate. Standing with its back to the door, facing the far wall, with the quality of stillness that belonged to things that did not need to move because they had no question about what they were and no uncertainty about what they were for.</p>
+<p class="reveal">The facility ran. The city waited. The fog moved against the wind in the dead streets above, patient and directional, as it had moved for thirty years, going where it had always been told to go.</p>
+<p class="reveal">And in the vault, in the cold, in the dark between the dormant rows of what ANINO Labs and TRIAS Corp and ORDEN had spent two decades building toward, the thirteenth silhouette stood perfectly still.</p>
+<p class="reveal">Waiting.</p>
+</section>
+
+<!-- END MATTER -->
+<div class="end-matter reveal">
+  <p style="font-family:Cinzel Decorative,serif;font-size:20px;color:var(--accent);letter-spacing:2px;margin-bottom:20px">Grey Veil</p>
+  <p>G R E Y &nbsp; V E I L &nbsp; &mdash; &nbsp; 2 0 2 6</p>
+  <p style="margin-top:18px">A Novel by Axel Mile Escartin</p>
+  <p style="margin-top:6px">FAZZBUNNY Entertainment&#8482; &middot; All Rights Reserved &middot; 2026</p>
+  <div class="final-line">
+    The world above the fog was still going.<br>
+    Somebody had already decided how much longer that would last.<br>
+    The paperwork had been signed years ago.
+  </div>
+  <p style="margin-top:50px;font-family:Josefin Sans,sans-serif;font-size:9px;letter-spacing:5px;color:rgba(138,122,90,.22)">FAZZBUNNY ENTERTAINMENT &mdash; ORIGINAL STORY UNIVERSE</p>
+</div>
+
+<script>
+// ══ SETUP ══════════════════════════════════════════════════
+const fogCv = document.getElementById('fog-canvas');
+const ffCv  = document.getElementById('ff-canvas');
+const fogCtx = fogCv.getContext('2d');
+const ffCtx  = ffCv.getContext('2d');
+const isMob  = window.innerWidth < 768;
+const DPR    = Math.min(window.devicePixelRatio || 1, 2);
+let W = window.innerWidth, H = window.innerHeight;
+
+function resize() {
+  W = window.innerWidth; H = window.innerHeight;
+  [fogCv, ffCv].forEach(cv => {
+    cv.width  = W * DPR; cv.height = H * DPR;
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  });
+  fogCtx.scale(DPR, DPR);
+  ffCtx.scale(DPR, DPR);
+  buildBubbles();
+}
+
+// ══ FOG BUBBLE PROFILES ════════════════════════════════════
+const P = {
+  cover:  {r:10,g:12,b:25,  n:isMob?4:7,  mn:80, mx:200,sp:.14,bl:false},
+  prologue:{r:52,g:38,b:16, n:isMob?5:9,  mn:100,mx:220,sp:.12,bl:false},
+  ch1:    {r:18,g:18,b:18,  n:isMob?4:7,  mn:80, mx:180,sp:.16,bl:false},
+  ch2:    {r:48,g:4,b:4,    n:isMob?4:7,  mn:70, mx:155,sp:.18,bl:true},
+  ch3:    {r:32,g:16,b:6,   n:isMob?4:8,  mn:85, mx:195,sp:.13,bl:true},
+  ch4:    {r:18,g:28,b:75,  n:isMob?4:7,  mn:75, mx:170,sp:.20,bl:false},
+  ch5:    {r:4,g:20,b:38,   n:isMob?5:9,  mn:95, mx:230,sp:.10,bl:false},
+  ch6:    {r:7,g:26,b:9,    n:isMob?4:7,  mn:75, mx:175,sp:.13,bl:false},
+  ch7:    {r:38,g:14,b:5,   n:isMob?4:7,  mn:85, mx:195,sp:.15,bl:false},
+  ch8:    {r:7,g:11,b:26,   n:isMob?4:8,  mn:95, mx:215,sp:.11,bl:false},
+  ch9:    {r:52,g:4,b:4,    n:isMob?4:7,  mn:65, mx:155,sp:.20,bl:true},
+  ch10:   {r:7,g:13,b:28,   n:isMob?4:8,  mn:95, mx:220,sp:.10,bl:false},
+  ch11:   {r:52,g:4,b:4,    n:isMob?4:7,  mn:65, mx:155,sp:.22,bl:true},
+  ch12:   {r:28,g:4,b:46,   n:isMob?4:7,  mn:75, mx:185,sp:.11,bl:false},
+  ch13:   {r:58,g:3,b:3,    n:isMob?4:7,  mn:65, mx:150,sp:.24,bl:true},
+  ch14:   {r:10,g:16,b:32,  n:isMob?4:7,  mn:85, mx:195,sp:.11,bl:false},
+  ch15:   {r:13,g:20,b:38,  n:isMob?4:7,  mn:85, mx:195,sp:.13,bl:false},
+  ch16:   {r:7,g:11,b:26,   n:isMob?4:8,  mn:95, mx:215,sp:.11,bl:false},
+  ch17:   {r:38,g:36,b:26,  n:isMob?4:7,  mn:85, mx:195,sp:.11,bl:false},
+  ch18:   {r:52,g:4,b:4,    n:isMob?4:7,  mn:65, mx:155,sp:.22,bl:true},
+  ch19:   {r:58,g:3,b:3,    n:isMob?4:7,  mn:62, mx:145,sp:.26,bl:true},
+  ch20:   {r:4,g:5,b:16,    n:isMob?4:7,  mn:95, mx:230,sp:.09,bl:false},
+};
+
+let cur = Object.assign({}, P.cover);
+let tgt = Object.assign({}, P.cover);
+let mt  = 1.0;
+const MS = 0.014;
+
+function setProfile(name) {
+  if (!P[name]) return;
+  tgt = Object.assign({}, P[name]);
+  mt = 0;
+}
+
+// ══ BUBBLES ════════════════════════════════════════════════
+let bubbles = [];
+function buildBubbles() {
+  bubbles = [];
+  const p = cur;
+  for (let i = 0; i < (p.n || 6); i++) {
+    bubbles.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: p.mn + Math.random() * (p.mx - p.mn),
+      vx: (Math.random() - .5) * p.sp,
+      vy: (Math.random() - .5) * p.sp * .55,
+      ph: Math.random() * Math.PI * 2,
+      ps: .003 + Math.random() * .004,
+    });
+  }
+}
+
+// ══ BLOOD DRIPS ════════════════════════════════════════════
+let drips = [];
+function spawnDrip() {
+  if (!cur.bl) return;
+  drips.push({
+    x: Math.random() * W,
+    y: -8,
+    speed: .7 + Math.random() * 1.1,
+    w: 1.4 + Math.random() * 1.8,
+    len: 18 + Math.random() * 38,
+    op: .28 + Math.random() * .28,
+    life: 0,
+    max: 160 + Math.random() * 120,
+  });
+}
+if (!isMob) setInterval(() => { if (cur.bl && drips.length < 7) spawnDrip(); }, 900);
+
+// ══ DRAW FOG ═══════════════════════════════════════════════
+function drawFog() {
+  fogCtx.clearRect(0, 0, W, H);
+  const p = cur;
+  bubbles.forEach(b => {
+    b.ph += b.ps;
+    b.x  += b.vx;
+    b.y  += b.vy + Math.sin(b.ph * .5) * .04;
+    if (b.x < -b.r) b.x = W + b.r;
+    if (b.x > W + b.r) b.x = -b.r;
+    if (b.y < -b.r) b.y = H + b.r;
+    if (b.y > H + b.r) b.y = -b.r;
+    const pulse = .5 + Math.sin(b.ph) * .5;
+    const op = .026 * pulse;
+    const g = fogCtx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+    g.addColorStop(0,   `rgba(${p.r},${p.g},${p.b},${op})`);
+    g.addColorStop(.55, `rgba(${p.r},${p.g},${p.b},${op * .45})`);
+    g.addColorStop(1,   `rgba(${p.r},${p.g},${p.b},0)`);
+    fogCtx.beginPath();
+    fogCtx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    fogCtx.fillStyle = g;
+    fogCtx.fill();
+  });
+  // drips
+  drips = drips.filter(d => d.life < d.max);
+  drips.forEach(d => {
+    d.y += d.speed; d.life++;
+    const fade = 1 - d.life / d.max;
+    fogCtx.beginPath();
+    fogCtx.moveTo(d.x, d.y);
+    fogCtx.lineTo(d.x, d.y + d.len);
+    fogCtx.strokeStyle = `rgba(95,6,6,${d.op * fade})`;
+    fogCtx.lineWidth = d.w;
+    fogCtx.lineCap = 'round';
+    fogCtx.stroke();
+    fogCtx.beginPath();
+    fogCtx.arc(d.x, d.y + d.len, d.w * 1.4, 0, Math.PI * 2);
+    fogCtx.fillStyle = `rgba(75,3,3,${d.op * fade * .75})`;
+    fogCtx.fill();
+  });
+}
+
+// ══ FIREFLIES ══════════════════════════════════════════════
+const NFF = isMob ? 14 : 32;
+class FF {
+  constructor() { this.init(true); }
+  init(r = false) {
+    this.x = Math.random() * W;
+    this.y = r ? Math.random() * H : H + 20 + Math.random() * 28;
+    this.radius = Math.random() * 1.1 + .28;
+    this.vx = (Math.random() - .5) * .08;
+    this.vy = -(Math.random() * .065 + .016);
+    this.ph = Math.random() * Math.PI * 2;
+    this.ps = Math.random() * .008 + .003;
+    this.ba = Math.random() * .30 + .07;
+    this.wa = Math.random() * Math.PI * 2;
+    this.ws = (Math.random() - .5) * .002;
+    this.life = 0; this.max = Math.random() * 750 + 320;
+  }
+  update() {
+    this.ph += this.ps; this.wa += this.ws;
+    this.x += this.vx + Math.cos(this.wa) * .038;
+    this.y += this.vy; this.life++;
+    if (this.life > this.max || this.y < -14 || this.x < -14 || this.x > W + 14) this.init(false);
+  }
+  draw() {
+    const a = Math.max(0, this.ba + Math.sin(this.ph) * .17);
+    const g = ffCtx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.radius * 10);
+    g.addColorStop(0, `rgba(198,208,170,${a * .18})`);
+    g.addColorStop(1, 'rgba(198,208,170,0)');
+    ffCtx.beginPath(); ffCtx.arc(this.x, this.y, this.radius * 10, 0, Math.PI * 2);
+    ffCtx.fillStyle = g; ffCtx.fill();
+    ffCtx.beginPath(); ffCtx.arc(this.x, this.y, this.radius * .52, 0, Math.PI * 2);
+    ffCtx.fillStyle = `rgba(226,218,182,${a})`; ffCtx.fill();
+  }
+}
+const flies = Array.from({ length: NFF }, () => new FF());
+
+// ══ AMBIENT ════════════════════════════════════════════════
+const AMB = {
+  cover:'rgba(0,0,0,0)',prologue:'rgba(68,48,16,.036)',
+  ch1:'rgba(7,9,22,.044)',ch2:'rgba(58,4,4,.044)',ch3:'rgba(30,13,4,.040)',
+  ch4:'rgba(9,20,56,.044)',ch5:'rgba(3,16,30,.040)',ch6:'rgba(4,20,6,.036)',
+  ch7:'rgba(30,12,3,.040)',ch8:'rgba(5,9,22,.044)',ch9:'rgba(52,3,3,.044)',
+  ch10:'rgba(3,10,20,.042)',ch11:'rgba(52,3,3,.044)',ch12:'rgba(22,3,38,.042)',
+  ch13:'rgba(56,2,2,.048)',ch14:'rgba(9,13,28,.042)',ch15:'rgba(11,16,32,.044)',
+  ch16:'rgba(5,9,22,.044)',ch17:'rgba(32,30,22,.038)',ch18:'rgba(52,3,3,.044)',
+  ch19:'rgba(58,2,2,.050)',ch20:'rgba(2,3,13,.038)',
+};
+const TUNNEL_CHS = new Set(['ch3','ch8','ch9','ch10','ch15','ch16','ch17','ch20']);
+const ov     = document.getElementById('ambient-overlay');
+const tunnel = document.getElementById('tunnel-overlay');
+
+// ══ MAIN LOOP ══════════════════════════════════════════════
+let fr = 0;
+function loop() {
+  requestAnimationFrame(loop);
+  fr++;
+  if (isMob && fr % 2 !== 0) return;
+  // morph
+  if (mt < 1) {
+    mt = Math.min(1, mt + MS);
+    const t = mt;
+    ['r','g','b','sp'].forEach(k => {
+      if (cur[k] !== undefined) cur[k] += (tgt[k] - cur[k]) * t;
+    });
+    cur.bl = tgt.bl;
+    bubbles.forEach(b => {
+      b.vx = (Math.random() - .5) * cur.sp;
+      b.vy = (Math.random() - .5) * cur.sp * .55;
+    });
+  }
+  drawFog();
+  ffCtx.clearRect(0, 0, W, H);
+  flies.forEach(f => { f.update(); f.draw(); });
+}
+
+resize();
+loop();
+window.addEventListener('resize', resize);
+
+// ══ CHAPTER DETECTION ══════════════════════════════════════
+document.querySelectorAll('[data-ch]').forEach(el => {
+  new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const ch = el.dataset.ch;
+        setProfile(ch);
+        if (AMB[ch]) ov.style.backgroundColor = AMB[ch];
+        tunnel.style.opacity = TUNNEL_CHS.has(ch) ? '1' : '0';
+      }
+    });
+  }, { threshold: .2 }).observe(el);
+});
+
+// ══ TITLE GLITCH ═══════════════════════════════════════════
+function setupGlitch(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const t = el.textContent;
+  el.textContent = '';
+  [...t].forEach(c => {
+    const s = document.createElement('span');
+    s.className = 'char-glitch'; s.textContent = c;
+    el.appendChild(s);
+  });
+}
+setupGlitch('title-main');
+setupGlitch('title-sub');
+
+function rndGlitch() {
+  const spans = document.querySelectorAll('.char-glitch');
+  if (!spans.length) return;
+  const s = spans[Math.floor(Math.random() * spans.length)];
+  s.classList.add('glitching');
+  setTimeout(() => s.classList.remove('glitching'), 300);
+  setTimeout(rndGlitch, 8000 + Math.random() * 13000);
+}
+setTimeout(rndGlitch, 5500);
+setTimeout(() => {
+  const tb = document.getElementById('title-block');
+  if (tb) tb.style.animation = 'titleFloat 9s ease-in-out infinite';
+}, 5000);
+
+// ══ COPY PROTECTION ════════════════════════════════════════
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('copy',e=>e.preventDefault());
+document.addEventListener('cut',e=>e.preventDefault());
+document.addEventListener('selectstart',e=>e.preventDefault());
+document.addEventListener('dragstart',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&['c','x','u','s','a','p'].includes(e.key.toLowerCase()))e.preventDefault();
+  if(e.key==='F12'||(e.ctrlKey&&e.shiftKey&&['i','j','c'].includes(e.key.toLowerCase())))e.preventDefault();
+});
+let _pt;
+document.addEventListener('touchstart',e=>{_pt=setTimeout(()=>e.preventDefault(),500);},{passive:false});
+document.addEventListener('touchend',()=>clearTimeout(_pt));
+document.addEventListener('touchmove',()=>clearTimeout(_pt));
+
+// ══ BEGIN BUTTON ═══════════════════════════════════════════
+document.getElementById('begin-btn').addEventListener('click', () => {
+  document.getElementById('prologue-start').scrollIntoView({ behavior: 'smooth' });
+});
+
+// ══ SCROLL REVEAL ══════════════════════════════════════════
+document.querySelectorAll('.reveal').forEach(r => {
+  new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: .07 }).observe(r);
+});
+</script>
+</body>
+</html>

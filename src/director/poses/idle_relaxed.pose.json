@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "idle_relaxed",
+  "name": "Idle (Relaxed)",
+  "description": "Balanced standing idle with loose arms, soft knees, and breathing overlay.",
+  "fingerCurl": { "left": 0.3, "right": 0.26 },
+  "headTilt": -0.02,
+  "breathing": { "enabled": true, "intensity": 0.85, "weightShift": 0.65 },
+  "pose": {
+    "pelvis": [0.01, -0.03, -0.015],
+    "spine_01": [0.03, 0.02, 0.01],
+    "spine_03": [0.02, 0.02, 0.01],
+    "neck": [-0.03, 0, 0],
+    "arm_l": [0.04, 0.04, -0.09],
+    "forearm_l": [0.24, 0.02, 0.03],
+    "hand_l": [0.03, 0.04, 0.05],
+    "arm_r": [-0.04, -0.04, 0.09],
+    "forearm_r": [0.22, -0.02, -0.03],
+    "hand_r": [0.03, -0.04, -0.05],
+    "thigh_l": [0.06, 0.04, -0.04],
+    "shin_l": [-0.1, 0, 0.01],
+    "foot_l": [0.04, 0.06, 0.01],
+    "thigh_r": [-0.03, -0.04, 0.035],
+    "shin_r": [-0.05, 0, -0.01],
+    "foot_r": [0.05, -0.05, -0.01]
+  }
+}

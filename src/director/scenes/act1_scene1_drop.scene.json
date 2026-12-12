@@ -1,0 +1,395 @@
+{
+  "schemaVersion": 1,
+  "id": "act1_scene1_drop",
+  "title": "Act 1: The Drop",
+  "note": "Baseline Act 1 helicopter cabin infiltration, doorway ragdoll drop onto the +15m deck, and first-person wakeup sequence.",
+  "duration": 79.5,
+  "baseFov": 60,
+  "cabinEndTime": 4.4,
+  "heliExitTime": 56.0,
+  "sackOffTime": 56.0,
+  "hasHeli": true,
+  "dropOrigin": { "x": 2.65, "y": 15.0, "z": 12.5 },
+  "packStart": { "x": 2.48, "y": 18.55, "z": 12.85 },
+  "packEnd": { "x": 1.3, "y": 15.15, "z": 11.75 },
+  "packWindow": { "start": 42.0, "duration": 1.05 },
+  "ragdollDrop": {
+    "startTime": 39.45,
+    "endTime": 52.8,
+    "walkEndTime": 56.0,
+    "config": {
+      "startPos": { "x": 2.52, "y": 18.48, "z": 13.02 },
+      "startVel": { "x": 1.85, "y": -0.55, "z": -0.72 },
+      "targetLandPos": { "x": 2.65, "y": 15.0, "z": 12.5 },
+      "groundY": 15.0,
+      "duration": 13.35,
+      "recoveryStartLocal": 10.8,
+      "finalYaw": 3.5185837720205684,
+      "seed": 2.3,
+      "handsTied": true
+    }
+  },
+  "shots": [
+    {
+      "id": "shot_cabin_wide",
+      "start": 4.4,
+      "end": 10.2,
+      "px": 0.0,
+      "py": 0.14,
+      "pz": -1.52,
+      "pushZ": 0.014,
+      "target": "cabin",
+      "tx": 0,
+      "ty": 0.04,
+      "tz": -0.26,
+      "fovOffset": 12,
+      "shake": 0.011
+    },
+    {
+      "id": "shot_cu_sack_struggle",
+      "start": 10.2,
+      "end": 13.8,
+      "px": -0.22,
+      "py": 0.14,
+      "pz": -1.14,
+      "pushZ": 0.01,
+      "target": "cabin",
+      "tx": -0.02,
+      "ty": 0.12,
+      "tz": -0.26,
+      "fovOffset": -4,
+      "shake": 0.014
+    },
+    {
+      "id": "shot_cu_wrists_tie",
+      "start": 13.8,
+      "end": 16.5,
+      "px": 0.44,
+      "py": -0.02,
+      "pz": 0.32,
+      "target": "cabin",
+      "tx": 0.0,
+      "ty": -0.24,
+      "tz": 0.02,
+      "fovOffset": -4,
+      "shake": 0.012
+    },
+    {
+      "id": "shot_cabin_hit_rifle",
+      "start": 16.5,
+      "end": 20.1,
+      "px": 0.36,
+      "py": 0.12,
+      "pz": -1.36,
+      "target": "cabin",
+      "tx": -0.10,
+      "ty": 0.04,
+      "tz": -0.26,
+      "fovOffset": 2,
+      "shake": 0.022
+    },
+    {
+      "id": "shot_cabin_shove",
+      "start": 20.1,
+      "end": 24.0,
+      "px": -0.22,
+      "py": 0.18,
+      "pz": -1.48,
+      "target": "cabin",
+      "tx": 0.12,
+      "ty": 0.08,
+      "tz": -0.26,
+      "fovOffset": 4,
+      "shake": 0.022
+    },
+    {
+      "id": "shot_pilot_cockpit",
+      "start": 24.0,
+      "end": 28.6,
+      "px": 0.14,
+      "py": 0.10,
+      "pz": -2.42,
+      "pushZ": -0.01,
+      "target": "cabin",
+      "tx": -0.34,
+      "ty": -0.05,
+      "tz": -4.0,
+      "fovOffset": 2,
+      "shake": 0.015
+    },
+    {
+      "id": "shot_ext_descent",
+      "start": 28.6,
+      "end": 38.6,
+      "px": 6.2,
+      "py": 17.4,
+      "pz": 21.8,
+      "driftX": 0.025,
+      "driftZ": -0.025,
+      "target": "heli",
+      "fovOffset": -8,
+      "shake": 0.014
+    },
+    {
+      "id": "shot_door_open",
+      "start": 38.6,
+      "end": 39.45,
+      "px": -0.62,
+      "py": 0.08,
+      "pz": -0.88,
+      "target": "cabin",
+      "tx": 1.08,
+      "ty": -0.08,
+      "tz": -1.01,
+      "fovOffset": 0,
+      "shake": 0.028
+    },
+    {
+      "id": "shot_ext_drop",
+      "start": 39.45,
+      "end": 45.3,
+      "px": 6.95,
+      "py": 19.25,
+      "pz": 17.9,
+      "driftX": -0.14,
+      "driftZ": -0.16,
+      "target": "elias",
+      "fovOffset": -2,
+      "shake": 0.016
+    },
+    {
+      "id": "shot_heli_climbout",
+      "start": 45.3,
+      "end": 52.8,
+      "px": 7.4,
+      "py": 16.65,
+      "pz": 16.4,
+      "driftX": 0.14,
+      "driftZ": 0.24,
+      "target": "heli",
+      "fovOffset": 4,
+      "shake": 0.016
+    },
+    {
+      "id": "shot_wakeup_unbind",
+      "start": 52.8,
+      "end": 56.0,
+      "px": 1.48,
+      "py": 16.48,
+      "pz": 10.95,
+      "driftX": 0.04,
+      "driftZ": 0.02,
+      "target": "elias",
+      "tx": 3.32,
+      "ty": 16.32,
+      "tz": 12.48,
+      "fovOffset": 4,
+      "shake": 0.008
+    }
+  ],
+  "lookKeys": [
+    [0.0, 0.0, -0.35, 0.1, 0.0, 1.0],
+    [4.4, 0.03, -0.38, 0.06, -2.0, 1.0],
+    [52.8, 0.05, -0.4, 0.06, -4.0, 0.55],
+    [55.6, 0.08, -0.18, 0.02, -1.0, 0.2],
+    [56.0, 0.0, -0.14, 0.0, 0.0, 0.15],
+    [56.5, 0.0, -0.1, 0.0, 0.0, 0.0],
+    [63.5, -0.95, 0.04, -0.015, -6.0, 0.0],
+    [69.8, -0.55, -0.52, 0.0, -3.0, 0.0],
+    [76.0, 0.2, -0.06, 0.01, 0.0, 0.0],
+    [79.5, 0.0, 0.0, 0.0, 0.0, 0.0]
+  ],
+  "heliKeys": [
+    [0.0, -18.0, 46.0, 95.0, 0.0, 0.04, -0.14],
+    [16.5, -4.0, 32.0, 74.0, 0.0, -0.02, -0.14],
+    [24.0, 1.5, 25.5, 56.0, 0.0, 0.0, -0.12],
+    [31.5, 1.35, 21.4, 22.0, 0.0, 0.02, 0.06],
+    [36.2, 1.15, 19.5, 15.0, 0.0, 0.04, 0.14],
+    [38.4, 1.15, 19.1, 13.6, 0.0, 0.05, 0.0],
+    [45.0, 1.15, 19.1, 13.6, 0.0, 0.04, 0.0],
+    [47.5, 1.5, 22.8, 12.5, 0.28, 0.14, -0.06],
+    [53.0, -24.0, 41.0, -34.0, 1.2, 0.4, -0.1]
+  ],
+  "timeScaleKeys": [
+    [0.0, 1.0],
+    [38.85, 1.0],
+    [39.15, 0.42],
+    [40.25, 0.56],
+    [40.95, 1.0],
+    [41.95, 1.0],
+    [42.45, 0.72],
+    [43.3, 1.0],
+    [79.5, 1.0]
+  ],
+  "titleCards": [
+    {
+      "start": 0.1,
+      "end": 4.2,
+      "eyebrow": "ACT 1",
+      "title": "THE DROP",
+      "subtitle": ""
+    }
+  ],
+  "missionStamps": [],
+  "tracks": {
+    "camera": [],
+    "subtitles": [
+      {
+        "id": "sub_01",
+        "start": 4.8,
+        "end": 8.8,
+        "speaker": "PILOT",
+        "text": "“Ghost One to passengers. Four minutes to the drop zone.”"
+      },
+      {
+        "id": "sub_02",
+        "start": 9.3,
+        "end": 11.9,
+        "speaker": "ELIAS VEGA",
+        "text": "“You have the wrong person.”"
+      },
+      {
+        "id": "sub_03",
+        "start": 12.3,
+        "end": 15.1,
+        "speaker": "WARDEN",
+        "text": "“You know exactly what you did.”"
+      },
+      {
+        "id": "sub_04",
+        "start": 15.5,
+        "end": 17.9,
+        "speaker": "ELIAS VEGA",
+        "text": "“I haven’t done anything!”"
+      },
+      {
+        "id": "sub_05",
+        "start": 18.2,
+        "end": 19.9,
+        "speaker": "WARDEN",
+        "text": "“Shut up.”"
+      },
+      {
+        "id": "sub_06",
+        "start": 20.2,
+        "end": 21.8,
+        "speaker": "ELIAS VEGA",
+        "text": "“Please —”"
+      },
+      {
+        "id": "sub_07",
+        "start": 22.1,
+        "end": 23.8,
+        "speaker": "TALLY",
+        "text": "“Shut up!”"
+      },
+      {
+        "id": "sub_08",
+        "start": 24.3,
+        "end": 27.1,
+        "speaker": "PILOT",
+        "text": "“Descending. Thirty seconds.”"
+      },
+      {
+        "id": "sub_09",
+        "start": 27.6,
+        "end": 32.0,
+        "speaker": "PILOT",
+        "text": "“Control, Ghost One. Over the platform. Fog’s thick — I’m on thermal.”"
+      },
+      {
+        "id": "sub_10",
+        "start": 32.5,
+        "end": 37.3,
+        "speaker": "CONTROL (RADIO)",
+        "text": "“Copy, Ghost One. Subject Nine goes out on the deck. No handshakes, no goodbyes.”"
+      },
+      {
+        "id": "sub_11",
+        "start": 37.6,
+        "end": 39.2,
+        "speaker": "PILOT",
+        "text": "“Door’s yours.”"
+      },
+      {
+        "id": "sub_12",
+        "start": 38.75,
+        "end": 40.35,
+        "speaker": "WARDEN",
+        "text": "“Up. Move.”"
+      },
+      {
+        "id": "sub_13",
+        "start": 40.8,
+        "end": 42.6,
+        "speaker": "ELIAS VEGA",
+        "text": "“Wait —”"
+      },
+      {
+        "id": "sub_14",
+        "start": 45.5,
+        "end": 49.0,
+        "speaker": "PILOT",
+        "text": "“Control, Ghost One. Package delivered. Climbing out.”"
+      },
+      {
+        "id": "sub_15",
+        "start": 49.4,
+        "end": 52.8,
+        "speaker": "CONTROL (RADIO)",
+        "text": "“Copy. Log it as an insertion. Nothing else.”"
+      },
+      {
+        "id": "sub_16",
+        "start": 56.6,
+        "end": 61.2,
+        "speaker": "ELIAS VEGA",
+        "text": "“...Hello? Is anyone out there?”"
+      },
+      {
+        "id": "sub_17",
+        "start": 63.4,
+        "end": 69.2,
+        "speaker": "ELIAS VEGA",
+        "text": "“Streetlights. This zone has been dead thirty years. Who’s paying the power bill?”"
+      },
+      {
+        "id": "sub_18",
+        "start": 71.0,
+        "end": 76.2,
+        "speaker": "ELIAS VEGA",
+        "text": "“It’s like everybody just stepped out for a minute.”"
+      }
+    ],
+    "timeOfDay": [
+      { "id": "tod_01", "t": 0.0, "timeOfDay": 4.92 },
+      { "id": "tod_02", "t": 32.0, "timeOfDay": 4.96 },
+      { "id": "tod_03", "t": 60.0, "timeOfDay": 5.02 },
+      { "id": "tod_04", "t": 79.5, "timeOfDay": 5.05 }
+    ],
+    "weather": [
+      { "id": "wx_01", "t": 0.0, "cloudFullness": 0.62, "rainIntensity": 0.06, "lightning": 0 },
+      { "id": "wx_02", "t": 32.0, "cloudFullness": 0.56, "rainIntensity": 0.02, "lightning": 0 },
+      { "id": "wx_03", "t": 60.0, "cloudFullness": 0.48, "rainIntensity": 0.0, "lightning": 0 },
+      { "id": "wx_04", "t": 79.5, "cloudFullness": 0.44, "rainIntensity": 0.0, "lightning": 0 }
+    ],
+    "letterbox": [],
+    "fade": [],
+    "soundCues": [
+      { "id": "sfx_01", "t": 4.7, "type": "radio_squelch" },
+      { "id": "sfx_02", "t": 10.1, "type": "muffled_grunt" },
+      { "id": "sfx_03", "t": 16.2, "type": "muffled_grunt" },
+      { "id": "sfx_04", "t": 18.2, "type": "cabin_hit" },
+      { "id": "sfx_05", "t": 20.5, "type": "muffled_grunt" },
+      { "id": "sfx_06", "t": 22.1, "type": "cabin_hit" },
+      { "id": "sfx_07", "t": 27.6, "type": "radio_squelch" },
+      { "id": "sfx_08", "t": 38.6, "type": "radio_squelch" },
+      { "id": "sfx_09", "t": 38.85, "type": "muffled_grunt" },
+      { "id": "sfx_10", "t": 40.25, "type": "deck_impact" },
+      { "id": "sfx_11", "t": 43.05, "type": "pack_thud" },
+      { "id": "sfx_12", "t": 54.05, "type": "sack_scrape" },
+      { "id": "sfx_13", "t": 55.45, "type": "zip_tie_snap" }
+    ],
+    "characterActions": []
+  }
+}

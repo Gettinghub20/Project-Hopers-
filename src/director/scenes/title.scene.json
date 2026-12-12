@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "id": "title",
+  "title": "Title Screen · Rooftop Establishing",
+  "sceneKind": "title",
+  "note": "Real-world wide rooftop angle keeping Elias offset right beneath golden skyline before gliding to Main Menu OTS hero shot.",
+  "duration": 16.0,
+  "baseFov": 60,
+  "cabinEndTime": 0,
+  "heliExitTime": 0,
+  "sackOffTime": 0,
+  "hasHeli": false,
+  "initialYaw": 0.34,
+  "location": {
+    "x": -34.0,
+    "y": 24.0,
+    "z": 24.0,
+    "label": "San Heredio Rooftop Overlook"
+  },
+  "cameraDrift": {
+    "enabled": true,
+    "amp": 0.055,
+    "speed": 0.2
+  },
+  "lights": {
+    "sunIntensity": 3.15,
+    "sunColor": "#ffba74",
+    "sunAzimuth": 225,
+    "sunElevation": 13,
+    "rimIntensity": 1.65,
+    "rimColor": "#589cff",
+    "rimAzimuth": 34,
+    "hemiIntensity": 1.65
+  },
+  "postFx": {
+    "ps2Filter": "auto",
+    "fogDensityMult": 0.96,
+    "vignette": 0.46,
+    "exposure": 1.2
+  },
+  "dropOrigin": { "x": -31.90, "y": 24.0, "z": 20.80 },
+  "packStart": { "x": -31.90, "y": 24.0, "z": 20.80 },
+  "packEnd": { "x": -31.90, "y": 24.0, "z": 20.80 },
+  "packWindow": { "start": 0, "duration": 1 },
+  "shots": [],
+  "lookKeys": [[0, 0, 0, 0, 0, 0], [16, 0, 0, 0, 0, 0]],
+  "heliKeys": [[0, 0, 30, 0, 0, 0, 0], [16, 0, 30, 0, 0, 0, 0]],
+  "timeScaleKeys": [[0, 1], [16, 1]],
+  "titleCards": [],
+  "missionStamps": [],
+  "tracks": {
+    "camera": [
+      {
+        "id": "title_cam_wide",
+        "t": 0,
+        "px": -35.25,
+        "py": 26.45,
+        "pz": 25.15,
+        "yaw": -0.49,
+        "pitch": -0.28,
+        "roll": 0.02,
+        "fov": 60,
+        "easing": "easeInOut",
+        "shake": 0,
+        "note": "Wider high establishing rooftop camera for Title Screen."
+      }
+    ],
+    "subtitles": [],
+    "timeOfDay": [
+      {
+        "id": "title_tod_golden",
+        "t": 0,
+        "timeOfDay": 6.24,
+        "note": "Golden-hour mist above San Heredio rooftop skyline."
+      }
+    ],
+    "weather": [
+      {
+        "id": "title_wx_golden",
+        "t": 0,
+        "cloudFullness": 0.22,
+        "rainIntensity": 0,
+        "lightning": 0
+      }
+    ],
+    "letterbox": [
+      {
+        "id": "title_lb_off",
+        "t": 0,
+        "value": 0
+      }
+    ],
+    "fade": [
+      {
+        "id": "title_fade_clear",
+        "t": 0,
+        "value": 0
+      }
+    ],
+    "soundCues": [],
+    "characterActions": [
+      {
+        "id": "title_elias_stand",
+        "t": 0,
+        "characterId": "elias",
+        "label": "Elias Vega",
+        "variant": "elias",
+        "x": -31.90,
+        "y": 24.0,
+        "z": 20.80,
+        "yaw": 0.34,
+        "clip": "idle",
+        "visible": true,
+        "easing": "easeInOut",
+        "fingerCurl": { "left": 0.24, "right": 0.22 },
+        "headLookAt": {
+          "enabled": true,
+          "target": [-35.6, 25.82, 20.6],
+          "eyeWeight": 0.85,
+          "headTilt": 0.03
+        },
+        "breathing": {
+          "enabled": true,
+          "intensity": 0.85,
+          "weightShift": 0.65
+        },
+        "pose": {
+          "pelvis": [-0.02, -0.06, -0.03],
+          "spine_01": [0.02, 0.07, 0.02],
+          "spine_02": [0.02, 0.09, 0.02],
+          "spine_03": [-0.01, 0.11, 0.01],
+          "clavicle_l": [-0.04, 0, -0.06],
+          "arm_l": [0.08, 0.08, -0.14],
+          "forearm_l": [0.24, 0.03, 0.04],
+          "hand_l": [0.04, 0.05, 0.04],
+          "clavicle_r": [-0.02, 0, 0.05],
+          "arm_r": [-0.04, -0.06, 0.14],
+          "forearm_r": [0.22, -0.03, -0.04],
+          "hand_r": [0.04, -0.05, -0.04],
+          "thigh_l": [0.09, 0.06, -0.04],
+          "shin_l": [-0.12, 0, 0.02],
+          "foot_l": [0.05, 0.08, 0.02],
+          "thigh_r": [-0.07, -0.05, 0.04],
+          "shin_r": [-0.05, 0, -0.02],
+          "foot_r": [0.07, -0.05, -0.02]
+        }
+      }
+    ]
+  }
+}

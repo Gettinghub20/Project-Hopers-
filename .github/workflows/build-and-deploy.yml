@@ -1,0 +1,226 @@
+name: Build APK, iOS, Windows & Linux
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  NPM_CONFIG_LEGACY_PEER_DEPS: 'true'
+  CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+jobs:
+  build-android-apk:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install dependencies, verify & build web bundle
+        run: |
+          npm install --legacy-peer-deps --no-audit --no-fund
+          npm run lint
+          npx tsx --test src/game/*.test.ts src/director/*.test.ts
+          npm run build
+
+      - name: Package Android APK via Capacitor
+        run: |
+          npm install --legacy-peer-deps --no-save --no-audit --no-fund @capacitor/core@6.2.0 @capacitor/cli@6.2.0 @capacitor/android@6.2.0
+          if [ ! -d android ]; then npx cap add android; fi
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../ProjectHoppers-Android.apk
+
+      - name: Upload Android APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ProjectHoppers-Android-APK
+          path: ProjectHoppers-Android.apk
+
+  build-ios-ipa:
+    name: Build iOS IPA (Unsigned)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies & build web bundle
+        run: |
+          npm install --legacy-peer-deps --no-audit --no-fund
+          npm run build
+
+      - name: Package iOS IPA via Capacitor & Xcode
+        run: |
+          npm install --legacy-peer-deps --no-save --no-audit --no-fund @capacitor/core@6.2.0 @capacitor/cli@6.2.0 @capacitor/ios@6.2.0
+          if [ ! -d ios ]; then npx cap add ios; fi
+          npx cap sync ios
+          if [ -d ios/App/App.xcworkspace ]; then
+            xcodebuild \
+              -workspace ios/App/App.xcworkspace \
+              -scheme App \
+              -configuration Release \
+              -sdk iphoneos \
+              -destination 'generic/platform=iOS' \
+              -derivedDataPath ios/build \
+              CODE_SIGN_IDENTITY="" \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGNING_ALLOWED=NO \
+              clean build
+          else
+            xcodebuild \
+              -project ios/App/App.xcodeproj \
+              -scheme App \
+              -configuration Release \
+              -sdk iphoneos \
+              -destination 'generic/platform=iOS' \
+              -derivedDataPath ios/build \
+              CODE_SIGN_IDENTITY="" \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGNING_ALLOWED=NO \
+              clean build
+          fi
+          mkdir -p ios/Payload
+          cp -R ios/build/Build/Products/Release-iphoneos/App.app ios/Payload/App.app
+          (cd ios && zip -r ../ProjectHoppers-iOS-Unsigned.ipa Payload)
+
+      - name: Upload iOS IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ProjectHoppers-iOS-IPA
+          path: ProjectHoppers-iOS-Unsigned.ipa
+
+  build-windows-exe:
+    name: Build Windows EXE
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies & build web bundle
+        run: |
+          npm install --legacy-peer-deps --no-audit --no-fund
+          npm run build
+
+      - name: Build Windows Setup & Portable EXE
+        shell: bash
+        run: |
+          npm install --legacy-peer-deps --no-save --no-audit --no-fund electron@33.2.1 electron-builder@25.1.8
+          npx electron-builder --win --x64 --config electron-builder.yml --publish never
+
+      - name: Upload Windows EXE artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ProjectHoppers-Windows-EXE
+          path: |
+            release/ProjectHoppers-Windows-Setup.exe
+            release/ProjectHoppers-Windows-Portable.exe
+
+  build-linux:
+    name: Build Linux AppImage & DEB
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies & build web bundle
+        run: |
+          npm install --legacy-peer-deps --no-audit --no-fund
+          npm run build
+
+      - name: Build Linux AppImage & DEB
+        run: |
+          npm install --legacy-peer-deps --no-save --no-audit --no-fund electron@33.2.1 electron-builder@25.1.8
+          npx electron-builder --linux --x64 --config electron-builder.yml --publish never
+
+      - name: Upload Linux artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ProjectHoppers-Linux
+          path: |
+            release/ProjectHoppers-Linux.AppImage
+            release/ProjectHoppers-Linux.deb
+
+  publish-github-release:
+    name: Publish Downloadable GitHub Release
+    needs: [build-android-apk, build-ios-ipa, build-windows-exe, build-linux]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Android APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ProjectHoppers-Android-APK
+          path: release-assets
+
+      - name: Download iOS IPA artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ProjectHoppers-iOS-IPA
+          path: release-assets
+
+      - name: Download Windows EXE artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: ProjectHoppers-Windows-EXE
+          path: release-assets
+
+      - name: Download Linux artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: ProjectHoppers-Linux
+          path: release-assets
+
+      - name: Publish Release with Android, iOS, Windows & Linux Downloads
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'latest-test' }}
+          name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'Project Hoppers — Latest Test Builds' }}
+          body: |
+            Downloadable playtest builds for **PROJECT HOPPERS (Bleak Ascent)** by FAZZBUNNY Entertainment.
+
+            - **Android**: `ProjectHoppers-Android.apk` (enable "Install unknown apps" on Android)
+            - **iOS**: `ProjectHoppers-iOS-Unsigned.ipa` (unsigned IPA — sideload via AltStore, SideStore, or Sideloadly)
+            - **Windows**: `ProjectHoppers-Windows-Portable.exe` (no install) or `ProjectHoppers-Windows-Setup.exe`
+            - **Linux**: `ProjectHoppers-Linux.AppImage` (`chmod +x` and run) or `ProjectHoppers-Linux.deb` (`sudo apt install ./ProjectHoppers-Linux.deb`)
+          prerelease: true
+          files: |
+            release-assets/*.apk
+            release-assets/*.ipa
+            release-assets/*.exe
+            release-assets/*.AppImage
+            release-assets/*.deb

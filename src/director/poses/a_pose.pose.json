@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "a_pose",
+  "name": "A-Pose (Neutral)",
+  "description": "Clean anatomical neutral A-pose with slight outward arm relaxation.",
+  "fingerCurl": { "left": 0.12, "right": 0.12 },
+  "headTilt": 0,
+  "breathing": { "enabled": false, "intensity": 0, "weightShift": 0 },
+  "pose": {
+    "arm_l": [0.02, 0, -0.18],
+    "arm_r": [0.02, 0, 0.18],
+    "forearm_l": [0.08, 0, 0],
+    "forearm_r": [0.08, 0, 0],
+    "thigh_l": [0, 0, -0.04],
+    "thigh_r": [0, 0, 0.04]
+  }
+}

@@ -1,11 +1,22 @@
-<div align="center">
+# PROJECT HOPPERS (Bleak Ascent)
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+First-person PS2-era horror parkour campaign & Runner Extraction playtest by **FAZZBUNNY Entertainment™**.
 
-  <h1>Built with AI Studio</h2>
+## Downloadable GitHub Releases (Android, iOS, Windows & Linux)
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+This repository includes an automated GitHub Actions pipeline (`.github/workflows/build-and-deploy.yml`) using Capacitor and Electron Builder—with no GitHub Pages site deployment required:
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+1. **Export / Push to your GitHub repository** (using AI Studio's **Save to GitHub** or `git push` to `main`).
+2. In your GitHub repository, go to **Settings → Actions → General → Workflow permissions** and ensure **Read and write permissions** is enabled so the workflow can attach binaries to GitHub Releases.
+3. Once the workflow finishes, open your repository's **Releases** tab (`latest-test`) to download:
+   - **Android**: `ProjectHoppers-Android.apk` (enable "Install unknown apps" on Android)
+   - **iOS**: `ProjectHoppers-iOS-Unsigned.ipa` (unsigned IPA — sideload with AltStore, SideStore, or Sideloadly)
+   - **Windows**: `ProjectHoppers-Windows-Portable.exe` (no install) or `ProjectHoppers-Windows-Setup.exe`
+   - **Linux**: `ProjectHoppers-Linux.AppImage` (`chmod +x` and run) or `ProjectHoppers-Linux.deb`
 
-</div>
+## Local Web Development
+
+```bash
+npm install
+npm run dev
+```

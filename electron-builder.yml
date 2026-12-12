@@ -1,0 +1,36 @@
+appId: com.fazzbunny.projecthoppers
+productName: Project Hoppers
+npmRebuild: false
+nodeGypRebuild: false
+directories:
+  output: release
+files:
+  - dist/**/*
+  - electron/main.cjs
+  - package.json
+  - '!node_modules/**/*'
+extraMetadata:
+  main: electron/main.cjs
+  name: project-hoppers
+  version: 0.1.0
+  description: PROJECT HOPPERS (Bleak Ascent) by FAZZBUNNY Entertainment
+  author: FAZZBUNNY Entertainment
+win:
+  target:
+    - nsis
+    - portable
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  artifactName: ProjectHoppers-Windows-Setup.exe
+portable:
+  artifactName: ProjectHoppers-Windows-Portable.exe
+linux:
+  target:
+    - AppImage
+    - deb
+  category: Game
+  maintainer: FAZZBUNNY Entertainment <fazzbunny@users.noreply.github.com>
+  synopsis: First-person PS2-era horror parkour game
+  description: PROJECT HOPPERS (Bleak Ascent) by FAZZBUNNY Entertainment
+  artifactName: ProjectHoppers-Linux.${ext}

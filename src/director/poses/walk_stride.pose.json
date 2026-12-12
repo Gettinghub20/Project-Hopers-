@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "walk_stride",
+  "name": "Walk (Mid-Stride)",
+  "description": "Forward athletic stride starter pose for locomotion keyframes.",
+  "fingerCurl": { "left": 0.34, "right": 0.34 },
+  "headTilt": 0,
+  "breathing": { "enabled": false, "intensity": 0, "weightShift": 0 },
+  "pose": {
+    "pelvis": [0.04, 0.08, -0.02],
+    "spine_01": [0.04, -0.04, 0.02],
+    "spine_03": [0.05, -0.09, 0.02],
+    "neck": [-0.04, 0.05, 0],
+    "arm_l": [0.34, 0.05, -0.08],
+    "forearm_l": [0.42, 0, 0.04],
+    "arm_r": [-0.32, -0.04, 0.08],
+    "forearm_r": [0.28, 0, -0.04],
+    "thigh_l": [-0.34, 0, -0.03],
+    "shin_l": [-0.16, 0, 0],
+    "foot_l": [0.12, 0, 0],
+    "thigh_r": [0.42, 0, 0.03],
+    "shin_r": [-0.32, 0, 0],
+    "foot_r": [0.08, 0, 0]
+  }
+}
